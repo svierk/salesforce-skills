@@ -42,11 +42,12 @@ Built around [Polyglot Arcade](https://github.com/svierk/polyglot-arcade) - Sale
 
 ### Showcase
 
-Built on Playwright, Google Chrome and ffmpeg - demo videos of Salesforce orgs, apps and sites, recorded from a real browser along a scripted click path and finished like a hand-edited screencast.
+Built around the [Salesforce Prototype Starter](https://github.com/svierk/salesforce-prototype-starter) - clickable web and mobile apps on Salesforce-shaped data, shown on a phone, a tablet or in a browser window, in the customer's brand, with the records behind each screen in view and a click path that is checked on every device. The Prototype Pilot builds customer prototypes from it; the Demo Designer records them - and orgs, apps and sites - as videos on Playwright, Google Chrome and ffmpeg, finished like a hand-edited screencast.
 
-| Plugin                                    | For                                               | Does                                                                                                                                              | Status  |
-| ----------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| [🎬 demo-designer](plugins/demo-designer) | Consultants, presales, developers, product owners | Storyboard, record and render demo videos with cursor, captions, cards and subtitles - for bids and pitches, sprint reviews, teasers and training | Preview |
+| Plugin                                        | For                                               | Does                                                                                                                                                                          | Status  |
+| --------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| [🎬 demo-designer](plugins/demo-designer)     | Consultants, presales, developers, product owners | Storyboard, record and render demo videos with cursor, captions, cards and subtitles - for bids and pitches, sprint reviews, teasers and training                             | Preview |
+| [🛩️ prototype-pilot](plugins/prototype-pilot) | Consultants, presales, architects                 | Build clickable web and mobile app prototypes on Salesforce-shaped data in the customer's brand - with the records behind each screen, presenter features and scripted checks | Planned |
 
 ## 🚀 Install
 
