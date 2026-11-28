@@ -484,6 +484,18 @@ describe('drawImage', () => {
     assert.deepEqual([...frame.data.subarray(3, 12)], Array(9).fill(255));
   });
 
+  test('averages every source pixel when it shrinks the image', () => {
+    // 4x1 stripes red, white, red, white into one pixel: pink, not the colour of one sampled stripe.
+    const stripes = {
+      data: Buffer.from([255, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 255, 255, 255, 255, 255]),
+      width: 4,
+      height: 1
+    };
+    const frame = { data: Buffer.alloc(3, 0), width: 1, height: 1 };
+    drawImage(frame, stripes, { x: 0, y: 0, width: 1, height: 1 });
+    assert.deepEqual([...frame.data], [255, 128, 128]);
+  });
+
   test('dims the image with the page and spares pixels an overlay covers', () => {
     const frame = white();
     frame.data.set([20, 20, 20], 3); // an overlay's icon on top

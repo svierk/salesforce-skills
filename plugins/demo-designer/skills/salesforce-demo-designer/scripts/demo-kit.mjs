@@ -368,11 +368,14 @@ const clampBox = (frame, { x, y, width, height }) => {
 
 /** Copies `box` from one frame into another of the same size - a clean toolbar over a noisy one. */
 /**
- * Draws an RGBA image (from loadImage) into `box` of an RGB frame - scaled bilinearly and
- * blended by its alpha, for a logo or a portrait in place of what a take shows. `dim`
- * multiplies its colours, for a page under a modal backdrop: the brightness of the page's
- * background in this frame against its undimmed value. `keep(r, g, b)` limits it to pixels
- * of the layer underneath, so the icons and text of an overlay on top stay.
+ * Draws an RGBA image (from loadImage) into `box` of an RGB frame, blended by its alpha - for
+ * a logo or a portrait in place of what a take shows. An image of the box's size at whole-pixel
+ * coordinates is copied 1:1; otherwise it is resampled, averaging every source pixel under a
+ * target pixel when it shrinks. Small text and logos stay sharpest when rendered at the exact
+ * size (`layer()`) and drawn at whole pixels. `dim` multiplies the colours, for a page under a
+ * modal backdrop: the brightness of the page's background in this frame against its undimmed
+ * value. `keep(r, g, b)` limits it to pixels of the layer underneath, so the icons and text of
+ * an overlay on top stay.
  */
 export function drawImage(frame, image, box, { dim = 1, keep = null } = {}) {
   const { data, width, height } = frame;
@@ -382,34 +385,51 @@ export function drawImage(frame, image, box, { dim = 1, keep = null } = {}) {
   const y1 = Math.min(height, Math.ceil(box.y + box.height));
   const sx = image.width / box.width;
   const sy = image.height / box.height;
-  const clamp = (v, max) => Math.min(max - 1.001, Math.max(0, v));
+  // Samples per target pixel and axis: one when enlarging, enough to cover the footprint when shrinking.
+  const nx = Math.max(1, Math.ceil(sx));
+  const ny = Math.max(1, Math.ceil(sy));
+  const texel = (ix, iy, acc) => {
+    const i = (iy * image.width + ix) * 4;
+    const a = image.data[i + 3] / 255;
+    acc[3] += a;
+    for (let c = 0; c < 3; c++) acc[c] += image.data[i + c] * a;
+  };
   for (let y = y0; y < y1; y++) {
-    const v = image.height > 1 ? clamp((y + 0.5 - box.y) * sy - 0.5, image.height) : 0;
-    const vy = Math.floor(v);
-    const fy = v - vy;
     for (let x = x0; x < x1; x++) {
-      const u = image.width > 1 ? clamp((x + 0.5 - box.x) * sx - 0.5, image.width) : 0;
-      const ux = Math.floor(u);
-      const fx = u - ux;
-      let alpha = 0;
-      const colour = [0, 0, 0];
-      for (const [dx, dy, w] of [
-        [0, 0, (1 - fx) * (1 - fy)],
-        [1, 0, fx * (1 - fy)],
-        [0, 1, (1 - fx) * fy],
-        [1, 1, fx * fy]
-      ]) {
-        if (!w) continue;
-        const i = ((vy + dy) * image.width + ux + dx) * 4;
-        const a = (image.data[i + 3] / 255) * w;
-        alpha += a;
-        for (let c = 0; c < 3; c++) colour[c] += image.data[i + c] * a;
+      const acc = [0, 0, 0, 0];
+      let samples = 0;
+      for (let j = 0; j < ny; j++) {
+        for (let i = 0; i < nx; i++) {
+          // Source position of this sample (pixel centres), clamped to the image.
+          const u = Math.min(image.width - 1, Math.max(0, (x - box.x + (i + 0.5) / nx) * sx - 0.5));
+          const v = Math.min(image.height - 1, Math.max(0, (y - box.y + (j + 0.5) / ny) * sy - 0.5));
+          const ux = Math.floor(u);
+          const vy = Math.floor(v);
+          const fx = u - ux;
+          const fy = v - vy;
+          const ux1 = Math.min(image.width - 1, ux + 1);
+          const vy1 = Math.min(image.height - 1, vy + 1);
+          const part = [0, 0, 0, 0];
+          for (const [ix, iy, w] of [
+            [ux, vy, (1 - fx) * (1 - fy)],
+            [ux1, vy, fx * (1 - fy)],
+            [ux, vy1, (1 - fx) * fy],
+            [ux1, vy1, fx * fy]
+          ]) {
+            if (!w) continue;
+            const t = [0, 0, 0, 0];
+            texel(ix, iy, t);
+            for (let c = 0; c < 4; c++) part[c] += t[c] * w;
+          }
+          for (let c = 0; c < 4; c++) acc[c] += part[c];
+          samples++;
+        }
       }
+      const alpha = acc[3] / samples;
       if (alpha < 0.003) continue;
       const o = (y * width + x) * 3;
       if (keep && !keep(data[o], data[o + 1], data[o + 2])) continue;
-      for (let c = 0; c < 3; c++)
-        data[o + c] = Math.round(data[o + c] * (1 - alpha) + (colour[c] / alpha) * dim * alpha);
+      for (let c = 0; c < 3; c++) data[o + c] = Math.round(data[o + c] * (1 - alpha) + (acc[c] / acc[3]) * dim * alpha);
     }
   }
 }
