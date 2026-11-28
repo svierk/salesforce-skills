@@ -23,6 +23,7 @@ import {
   fillFromLeft,
   findAreas,
   findBlips,
+  captionBand,
   findStalls,
   fitZoom,
   frameSequence,
@@ -546,5 +547,13 @@ describe('cards template', () => {
   test('lets the recorder set every animation to a time, for frame-exact cards', () => {
     assert.match(html, /window\.seek = /);
     assert.match(html, /a\.currentTime = t \* 1000/);
+  });
+});
+
+describe('captionBand', () => {
+  test('keeps clicks clear of a caption only while one shows', () => {
+    assert.equal(captionBand(true), 115);
+    assert.equal(captionBand(false), 0);
+    assert.equal(captionBand(undefined), 0);
   });
 });
