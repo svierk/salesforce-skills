@@ -19,6 +19,7 @@ import {
   cutDuration,
   cutGraph,
   denyPattern,
+  drawImage,
   fillFromLeft,
   findAreas,
   findBlips,
@@ -457,6 +458,38 @@ describe('retouch', () => {
     const before = Buffer.from(frame.data);
     assert.equal(replaceText(frame, { x: 0, y: 0, width: 20, height: 10 }, new Float32Array(200).fill(1)), false);
     assert.deepEqual(frame.data, before);
+  });
+});
+
+describe('drawImage', () => {
+  const white = () => ({ data: Buffer.alloc(4 * 3, 255), width: 2, height: 2 });
+  const red = (alpha = 255) => ({
+    data: Buffer.from([255, 0, 0, alpha].concat([255, 0, 0, alpha], [255, 0, 0, alpha], [255, 0, 0, alpha])),
+    width: 2,
+    height: 2
+  });
+
+  test('paints an opaque image into its box', () => {
+    const frame = white();
+    drawImage(frame, red(), { x: 0, y: 0, width: 2, height: 2 });
+    assert.deepEqual([...frame.data.subarray(0, 3)], [255, 0, 0]);
+    assert.deepEqual([...frame.data.subarray(9, 12)], [255, 0, 0]);
+  });
+
+  test('leaves transparent pixels and the frame outside the box alone', () => {
+    const frame = white();
+    drawImage(frame, red(0), { x: 0, y: 0, width: 2, height: 2 });
+    drawImage(frame, red(), { x: 0, y: 0, width: 1, height: 1 });
+    assert.deepEqual([...frame.data.subarray(0, 3)], [255, 0, 0]);
+    assert.deepEqual([...frame.data.subarray(3, 12)], Array(9).fill(255));
+  });
+
+  test('dims the image with the page and spares pixels an overlay covers', () => {
+    const frame = white();
+    frame.data.set([20, 20, 20], 3); // an overlay's icon on top
+    drawImage(frame, red(), { x: 0, y: 0, width: 2, height: 2 }, { dim: 0.5, keep: (r) => r > 100 });
+    assert.deepEqual([...frame.data.subarray(0, 3)], [128, 0, 0]);
+    assert.deepEqual([...frame.data.subarray(3, 6)], [20, 20, 20]);
   });
 });
 

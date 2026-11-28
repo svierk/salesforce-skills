@@ -24,6 +24,7 @@ For consultants, presales, developers and product owners who need to show what t
 - **Bid-ready** - one chapter per requirement, a personalised intro per prospect, subtitles and chapter marks for the submission, and a narration script or talk track timed to every scene for whoever speaks it.
 - **A story, not a click path** - one cast list keeps names, roles and pronouns the same everywhere, and short generated scenes show what happens off screen: the visit, the delivery, the report that comes out.
 - **Shared orgs** - another brand in the recording browser or as the org's theme, other clients' records hidden as they render and checked before every take.
+- **The prospect's logo, the persona's face** - the customer's logo in the header and the acting persona's portrait as the avatar, set while recording or retouched into existing takes, dimmed with the page under dialogs.
 
 ## The recorder
 

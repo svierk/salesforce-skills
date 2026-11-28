@@ -95,6 +95,7 @@ The viewer sees who is logged in - the name in "Created by" and "Owner" fields, 
 - **The persona's email may be someone's real address** - a colleague's login reused for the demo. It appears in email composers, "From" fields and generated documents: blur it there.
 - **The persona's locale also reads what you type.** With a German locale a number input takes a decimal comma: typing `63.5` saves 635. Write values in the persona's format, and check a still of every typed number.
 - **The name on screen sets the narration.** The logged-in user's name is visible; the cast person who acts in that scene is that user, with their pronouns ([the cast](storyboard.md#the-cast)).
+- **The acting persona's face on the avatar.** When one demo user plays every role, the avatar in the header can still show who acts now - the portrait of the cast person of each scene. It is presentation, like a lower third: the talk track says that one demo user plays all roles, for the question that comes.
 
 Demo data makes or breaks a pitch. Records should fit the prospect's industry, have plausible names, amounts and dates relative to today, and fill every field the click path shows. Plan the data with the user, then load it - after a yes - with the Salesforce CLI:
 
@@ -108,6 +109,25 @@ Click paths that create or change records leave traces. Prefer showing existing 
 - **Fill what the story looks at.** An empty Home page or an empty related list undermines the story; seed a few plausible records for today - after a yes - and note them for the reset.
 - **Nothing from later in the story.** A record page recorded after the fact shows its future: a status already Completed, follow-up tasks in the feed, a related list of later records. Hide those parts for the take, or reset the state as below.
 - **Re-recording a step the story has passed.** To film a work order before its visit when the visit is done: note the current values, set the record and its children back with a yes, record, and restore in a `finally` - then query that the restore took. Leave records alone whose updates fire managed-package triggers or flows (scheduling, visit verification); hide them instead.
+
+### Customer logo and persona avatars
+
+The Salesforce logo in the header and the user's avatar are what a prospect's eye finds first. Two ways to show theirs, without an org change:
+
+- **While recording** - the stage's `css`. In November 2026 the header logo was `.slds-global-header__logo` and the avatar a `div.branding-user-profile.bgimg` with the photo as background, not an `img`; verify with a probe:
+
+  ```js
+  const css = (face) => `.slds-global-header__logo { background-image: url(${logo}) !important; background-size: contain !important;
+      background-position: left center !important; width: 300px !important }
+    .branding-user-profile.bgimg { background-image: url(${face}) !important; background-size: cover !important }
+    .branding-user-profile.bgimg > * { visibility: hidden !important }`;
+  ```
+
+  `logo` and `face` are data URLs. Switch the face between scenes with `page.addStyleTag`, before the scene starts.
+
+- **After the fact** - when the takes exist and a retake would repeat side effects, retouch them frame by frame ([recording.md](recording.md#retouching)): find the old logo by its colour in every frame (it follows zooms), measure the header background next to it for the backdrop's dimming, clear the logo, and `drawImage` the new one and the persona's portrait - placed relative to the found logo, dimmed by the same factor. Under an overlay that covers the whole page, such as a file preview, draw only on pixels of the header layer (`keep`), so the overlay's icons and text stay. Read stills of normal, dimmed, zoomed and covered frames.
+
+Either way the product stays the product: logo and avatar only - not the navigation, the colours of the interface or anything the story claims ([storyboard.md](storyboard.md#visual-language)).
 
 ## AI features
 

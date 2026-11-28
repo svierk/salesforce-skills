@@ -367,6 +367,53 @@ const clampBox = (frame, { x, y, width, height }) => {
 };
 
 /** Copies `box` from one frame into another of the same size - a clean toolbar over a noisy one. */
+/**
+ * Draws an RGBA image (from loadImage) into `box` of an RGB frame - scaled bilinearly and
+ * blended by its alpha, for a logo or a portrait in place of what a take shows. `dim`
+ * multiplies its colours, for a page under a modal backdrop: the brightness of the page's
+ * background in this frame against its undimmed value. `keep(r, g, b)` limits it to pixels
+ * of the layer underneath, so the icons and text of an overlay on top stay.
+ */
+export function drawImage(frame, image, box, { dim = 1, keep = null } = {}) {
+  const { data, width, height } = frame;
+  const x0 = Math.max(0, Math.floor(box.x));
+  const y0 = Math.max(0, Math.floor(box.y));
+  const x1 = Math.min(width, Math.ceil(box.x + box.width));
+  const y1 = Math.min(height, Math.ceil(box.y + box.height));
+  const sx = image.width / box.width;
+  const sy = image.height / box.height;
+  const clamp = (v, max) => Math.min(max - 1.001, Math.max(0, v));
+  for (let y = y0; y < y1; y++) {
+    const v = image.height > 1 ? clamp((y + 0.5 - box.y) * sy - 0.5, image.height) : 0;
+    const vy = Math.floor(v);
+    const fy = v - vy;
+    for (let x = x0; x < x1; x++) {
+      const u = image.width > 1 ? clamp((x + 0.5 - box.x) * sx - 0.5, image.width) : 0;
+      const ux = Math.floor(u);
+      const fx = u - ux;
+      let alpha = 0;
+      const colour = [0, 0, 0];
+      for (const [dx, dy, w] of [
+        [0, 0, (1 - fx) * (1 - fy)],
+        [1, 0, fx * (1 - fy)],
+        [0, 1, (1 - fx) * fy],
+        [1, 1, fx * fy]
+      ]) {
+        if (!w) continue;
+        const i = ((vy + dy) * image.width + ux + dx) * 4;
+        const a = (image.data[i + 3] / 255) * w;
+        alpha += a;
+        for (let c = 0; c < 3; c++) colour[c] += image.data[i + c] * a;
+      }
+      if (alpha < 0.003) continue;
+      const o = (y * width + x) * 3;
+      if (keep && !keep(data[o], data[o + 1], data[o + 2])) continue;
+      for (let c = 0; c < 3; c++)
+        data[o + c] = Math.round(data[o + c] * (1 - alpha) + (colour[c] / alpha) * dim * alpha);
+    }
+  }
+}
+
 export function copyRegion(from, to, box) {
   const { x0, y0, x1, y1 } = clampBox(to, box);
   for (let y = y0; y < y1; y++)
@@ -1713,6 +1760,19 @@ export async function retouch(video, out, edit, { report = false } = {}) {
   await finished;
   console.log(`${report ? video : out}: ${changed} of ${index} frames ${report ? 'to retouch' : 'retouched'}`);
   return { frames: index, changed };
+}
+
+/** An image file (PNG with transparency, JPEG) as { data (RGBA), width, height }, for drawImage(). */
+export async function loadImage(file) {
+  const { width, height } = await videoSize(file);
+  const data = execFileSync(
+    await ffmpegBin(),
+    ['-loglevel', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
+    {
+      maxBuffer: width * height * 4 + 1024
+    }
+  );
+  return { data, width, height };
 }
 
 /** One frame of a video as { data, width, height } - a clean reference to patch others from. */
