@@ -48,7 +48,7 @@ const panel = (label) =>
 - **Inner scrolling.** Screens scroll inside `.viewport`; an element below the tab bar counts as visible but is covered. `click` hit-tests its point and scrolls the element free on its own - no `scrollToElement` before it. Use `scrollToElement` only where the scroll itself is the beat.
 - **One focus per moment, device then panel.** Frame the card in the device, hold, then frame its block in the panel - one frame around both spans the empty gap between them.
 - **Device chapter.** `getByRole('tab', { name: /Tablet/ })` in the header switches; the tablet's sidebar is `.sidebar`, the browser's top navigation `.webnav`. Badges join a button's name (`Advisor 1`), so match with `/^Advisor/`.
-- **Only the clouds the customer has.** Captions, cards and the outro name the objects and products the panel shows - and the panel names only what the customer licenses. "Asset and Product2" is a fine story; an industry cloud the project does not have costs a re-cut.
+- **Only the clouds the customer has.** Captions, cards and the outro name the objects and products the panel shows - and the panel names only what the customer licenses. "Asset and Product2" is a fine story; an industry cloud the project does not have costs a re-cut. Name what is used, not what is missing - a caption that says "no industry cloud" points at a gap.
 - **Probe the path first** - or run the prototype's `checks/flow.json` with the Prototype Pilot's `proto-check.mjs flow`: a green flow means every label the storyboard clicks exists.
 
 ## Structure that worked
