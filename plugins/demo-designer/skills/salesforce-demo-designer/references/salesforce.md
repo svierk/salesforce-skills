@@ -93,6 +93,8 @@ The viewer sees who is logged in - the name in "Created by" and "Owner" fields, 
 - **Login As instead of a second alias.** When the CLI user is an admin and the org lets administrators log in as any user, log the stage in as the admin and open `/servlet/servlet.su?oid=<org id>&suorgadminid=<user id>&retURL=<path>`. Lightning then shows a "Logged in as" banner - find its selector in a probe and put it into `hide`.
 - **The persona's settings show.** Time zone and locale decide every date and time on screen - a meeting at 1:00 AM gives the setting away. Check them before the first take.
 - **The persona's email may be someone's real address** - a colleague's login reused for the demo. It appears in email composers, "From" fields and generated documents: blur it there.
+- **The persona's locale also reads what you type.** With a German locale a number input takes a decimal comma: typing `63.5` saves 635. Write values in the persona's format, and check a still of every typed number.
+- **The name on screen sets the narration.** The logged-in user's name is visible; the cast person who acts in that scene is that user, with their pronouns ([the cast](storyboard.md#the-cast)).
 
 Demo data makes or breaks a pitch. Records should fit the prospect's industry, have plausible names, amounts and dates relative to today, and fill every field the click path shows. Plan the data with the user, then load it - after a yes - with the Salesforce CLI:
 
@@ -104,6 +106,8 @@ Click paths that create or change records leave traces. Prefer showing existing 
 
 - **Record in story order from a known state.** Summaries and recommendations read the whole record: an AI summary in scene 1 picks up the visit that scene 5 created. Write down the baseline (record ids, statuses), reset to it with the user's OK, then record the scenes in order.
 - **Fill what the story looks at.** An empty Home page or an empty related list undermines the story; seed a few plausible records for today - after a yes - and note them for the reset.
+- **Nothing from later in the story.** A record page recorded after the fact shows its future: a status already Completed, follow-up tasks in the feed, a related list of later records. Hide those parts for the take, or reset the state as below.
+- **Re-recording a step the story has passed.** To film a work order before its visit when the visit is done: note the current values, set the record and its children back with a yes, record, and restore in a `finally` - then query that the restore took. Leave records alone whose updates fire managed-package triggers or flows (scheduling, visit verification); hide them instead.
 
 ## AI features
 
@@ -150,15 +154,18 @@ A retake repeats everything the click path does - and some of it cannot be undon
 
 Verify on your org - these change with releases.
 
-| Quirk                                                                          | What works                                                                                                                                     |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Escape` closes LWC modals                                                     | Do not press it to close a dropdown inside a modal; click elsewhere or use `Tab`                                                               |
-| Checkboxes in `lightning-input` ignore clicks on the hidden input              | Click the visible `.slds-checkbox_faux`, then verify `isChecked()`                                                                             |
-| A combobox pick does not always register                                       | Check the combobox's `data-value` after picking and retry - a blank field in the video is the cost                                             |
-| Texts such as "Contacts (6)" are split across elements                         | Anchor on the row, header or card, not on the combined text                                                                                    |
-| Element boxes inside canvases (flow builders, charts) do not match the drawing | Zoom onto the container without a frame                                                                                                        |
-| Mobile web may be disabled in an org - a phone emulation lands in Classic      | Record mobile scenes on a real device, or show them on desktop                                                                                 |
-| A narrow field truncates its value ("..")                                      | Fix the page if it is yours; otherwise widen it with `page.addStyleTag` for the take only, and tell the user that the page itself is unchanged |
+| Quirk                                                                            | What works                                                                                                                                                |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Escape` closes LWC modals                                                       | Do not press it to close a dropdown inside a modal; click elsewhere or use `Tab`                                                                          |
+| Checkboxes in `lightning-input` ignore clicks on the hidden input                | Click the visible `.slds-checkbox_faux`, then verify `isChecked()`                                                                                        |
+| A combobox pick does not always register                                         | Check the combobox's `data-value` after picking and retry - a blank field in the video is the cost                                                        |
+| Texts such as "Contacts (6)" are split across elements                           | Anchor on the row, header or card, not on the combined text                                                                                               |
+| Element boxes inside canvases (flow builders, charts) do not match the drawing   | Zoom onto the container without a frame                                                                                                                   |
+| Mobile web may be disabled in an org - a phone emulation lands in Classic        | Record mobile scenes on a real device, or show them on desktop in a device frame and say so ([recording.md](recording.md#lower-thirds-and-device-frames)) |
+| A record URL opens the record in another app than the console the story uses     | Open it inside the current app: `$A.get('e.force:navigateToSObject').setParams({ recordId }).fire()` through `page.evaluate`, or click to it              |
+| A console app restores the record tabs of the last session                       | Close every open tab before the first scene                                                                                                               |
+| Related lists and the feed render late, inside shadow roots - `hide` misses them | Hide them by their title from a `requestAnimationFrame` loop that walks the shadow roots, started before the scene                                        |
+| A narrow field truncates its value ("..")                                        | Fix the page if it is yours; otherwise widen it with `page.addStyleTag` for the take only, and tell the user that the page itself is unchanged            |
 
 ## Marketing Cloud Next
 

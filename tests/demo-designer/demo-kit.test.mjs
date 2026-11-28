@@ -30,11 +30,14 @@ import {
   isEditable,
   joinCues,
   outputSize,
+  overlayGraph,
   plain,
   readableHolds,
   replaceText,
   sceneOffsets,
+  speedCues,
   srt,
+  timeline,
   totalDuration,
   unionRect
 } from '../../plugins/demo-designer/skills/salesforce-demo-designer/scripts/demo-kit.mjs';
@@ -229,6 +232,46 @@ describe('subtitles and chapters', () => {
   test('turns caption markup into subtitle text', () => {
     assert.equal(plain('Refreshed artwork &amp; palette'), 'Refreshed artwork & palette');
     assert.equal(plain('QR codes,<br><em>right in Salesforce</em>'), 'QR codes, right in Salesforce');
+  });
+});
+
+describe('timeline, speed and overlays', () => {
+  test('gives every scene its start and end in the joined video, with or without a chapter', () => {
+    const scenes = [
+      { name: 'intro', duration: 3, chapter: 'Intro' },
+      { name: 'bridge', duration: 6 },
+      { name: 'visit', duration: 20, chapter: 'Visit' }
+    ];
+    assert.deepEqual(timeline(scenes, 0.5), [
+      { name: 'intro', chapter: 'Intro', start: 0, end: 3 },
+      { name: 'bridge', chapter: undefined, start: 2.5, end: 8.5 },
+      { name: 'visit', chapter: 'Visit', start: 8, end: 28 }
+    ]);
+  });
+
+  test('moves captions with a faster take', () => {
+    assert.deepEqual(
+      speedCues(
+        [
+          { start: 2.4, end: 6, text: 'Seven checks' },
+          { start: 9, text: 'Open' }
+        ],
+        1.2
+      ),
+      [
+        { start: 2, end: 5, text: 'Seven checks' },
+        { start: 7.5, end: undefined, text: 'Open' }
+      ]
+    );
+    assert.throws(() => speedCues([], 0), /above 0/);
+  });
+
+  test('fades a still in and out over the video', () => {
+    const graph = overlayGraph({ from: 0.6, to: 6 });
+    assert.match(graph, /fade=t=in:st=0\.6:d=0\.4:alpha=1/);
+    assert.match(graph, /fade=t=out:st=5\.5:d=0\.5:alpha=1/);
+    assert.match(graph, /\[0:v\]\[l\]overlay=0:0:shortest=1,format=yuv420p\[v\]$/);
+    assert.throws(() => overlayGraph({ from: 1, to: 1.5 }), /too short/);
   });
 });
 

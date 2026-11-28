@@ -124,6 +124,23 @@ export function chapters(scenes, fade) {
   return scenes.flatMap((scene, i) => (scene.chapter ? [`${mmss(offsets[i])} ${scene.chapter}`] : []));
 }
 
+/**
+ * Where each scene starts and ends in the joined video - the timecodes a narration script
+ * and a talk track need, also for scenes without a chapter mark.
+ */
+export function timeline(scenes, fade) {
+  const offsets = sceneOffsets(
+    scenes.map((s) => s.duration),
+    fade
+  );
+  return scenes.map((scene, i) => ({
+    name: scene.name,
+    chapter: scene.chapter,
+    start: +offsets[i].toFixed(3),
+    end: +(offsets[i] + scene.duration).toFixed(3)
+  }));
+}
+
 /* ---------- Edit: pure helpers ------------------------------------------- */
 
 /**
@@ -240,6 +257,29 @@ export function readableHolds(cues, { min = 4, skip = [] } = {}) {
       at: +Math.min(cue.start + 1, cue.end - 0.1).toFixed(3),
       seconds: +(min - (cue.end - cue.start)).toFixed(2)
     }));
+}
+
+/** Scene cues on a take played `factor` times faster. */
+export function speedCues(cues, factor) {
+  if (!(factor > 0)) throw new Error('speed(): the factor must be above 0.');
+  return cues.map((cue) => ({
+    ...cue,
+    start: cue.start / factor,
+    end: cue.end === undefined ? undefined : cue.end / factor
+  }));
+}
+
+/**
+ * ffmpeg filter graph that lays a still image (input 1, the video's size, transparent where
+ * the video shows) over the video (input 0) from `from` until `to` seconds, faded in and out.
+ */
+export function overlayGraph({ from, to, fadeIn = 0.4, fadeOut = 0.5 }) {
+  if (!(to - fadeOut >= from + fadeIn))
+    throw new Error(`overlayImage(): ${from}-${to}s is too short for a ${fadeIn}s fade in and a ${fadeOut}s fade out.`);
+  return (
+    `[1:v]format=rgba,fade=t=in:st=${from}:d=${fadeIn}:alpha=1,fade=t=out:st=${+(to - fadeOut).toFixed(3)}:d=${fadeOut}:alpha=1[l];` +
+    '[0:v][l]overlay=0:0:shortest=1,format=yuv420p[v]'
+  );
 }
 
 /* ---------- Retouch: pure helpers ---------------------------------------- */
@@ -875,13 +915,14 @@ export async function stage(
     conceal: denyPattern(conceal),
     cursor
   });
-  return new Director(await context.newPage(), { width, height, scale });
+  return new Director(await context.newPage(), { width, height, scale }, { ...DEFAULT_THEME, ...theme });
 }
 
 class Director {
-  constructor(page, viewport) {
+  constructor(page, viewport, theme = DEFAULT_THEME) {
     this.page = page;
     this.viewport = viewport;
+    this.theme = theme;
     this.size = outputSize(viewport);
     this.mouse = { x: viewport.width / 2, y: viewport.height / 2 };
     this.sceneStart = null;
@@ -913,25 +954,93 @@ class Director {
   }
 
   /**
-   * Glides to the element - scrolling it into view first if needed - and clicks it.
-   * While zoomed, the camera first pulls back when the element lies outside the crop.
+   * A point inside the element that really receives the click: the top-most element there,
+   * through shadow roots, is the element or inside it - not a sticky header, a dialog, a
+   * toast - and the point lies outside the caption band. Null when there is none.
    */
-  async click(target, { ms = 600, x = 0.5, y = 0.5 } = {}) {
+  async clickPoint(element, fx = 0.5, fy = 0.5) {
+    const band = 115; // the caption band plus a margin, in CSS pixels
+    const top = this.theme.captionPosition === 'top';
+    return element.evaluate(
+      (el, [fx, fy, band, top]) => {
+        const r = el.getBoundingClientRect();
+        const up = (n) => n.parentElement || n.getRootNode?.().host || null;
+        const inside = (n) => {
+          for (let h = n; h; h = up(h)) if (h === el) return true;
+          return false;
+        };
+        const deepHit = (x, y) => {
+          let hit = document.elementFromPoint(x, y);
+          while (hit?.shadowRoot) {
+            const inner = hit.shadowRoot.elementFromPoint(x, y);
+            if (!inner || inner === hit) break;
+            hit = inner;
+          }
+          return hit;
+        };
+        const minY = top ? band : 2;
+        const maxY = top ? innerHeight - 2 : innerHeight - band;
+        const tries = [
+          [fx, fy],
+          [0.5, 0.5],
+          [0.3, 0.5],
+          [0.7, 0.5],
+          [0.5, 0.3],
+          [0.5, 0.7],
+          [0.15, 0.5],
+          [0.85, 0.5]
+        ];
+        for (const [a, b] of tries) {
+          const x = r.left + r.width * a;
+          const y = r.top + r.height * b;
+          if (y < minY || y > maxY || x < 2 || x > innerWidth - 2) continue;
+          if (inside(deepHit(x, y))) return { x, y };
+        }
+        return null;
+      },
+      [fx, fy, band, top]
+    );
+  }
+
+  /**
+   * Glides to the element and clicks it - only where the element itself is on top, clear of
+   * the caption band. Scrolls it towards the middle when it is covered or off screen, measures
+   * again after the glide (layout shifts, a card that re-renders) and retries once. Throws
+   * instead of clicking something else. While zoomed, the camera first pulls back when the
+   * point lies outside the crop.
+   */
+  async click(target, { ms = 600, x = 0.5, y = 0.5, retry = true } = {}) {
     const element = this.locate(target);
     await element.waitFor({ state: 'visible' });
-    let box = await element.boundingBox();
-    if (box.y < 0 || box.y + box.height > this.viewport.height) {
-      await this.scrollToElement(element);
-      box = await element.boundingBox();
+    let pt = await this.clickPoint(element, x, y);
+    if (!pt) {
+      await this.scrollToElement(element, { offset: Math.round(this.viewport.height * 0.35), ms: 700 }).catch(() => {});
+      await sleep(250);
+      pt = await this.clickPoint(element, x, y);
     }
-    const px = box.x + box.width * x;
-    const py = box.y + box.height * y;
+    if (!pt) {
+      await element.evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'nearest' }));
+      await sleep(500);
+      pt = await this.clickPoint(element, x, y);
+    }
+    if (!pt) throw new Error(`click(): the target is covered or off screen - ${element}`);
     if (this.cam.scale > 1) {
       const c = cropOf(this.cam, this.viewport);
-      if (px < c.x || px > c.x + c.width || py < c.y || py > c.y + c.height) await this.zoomOut();
+      if (pt.x < c.x || pt.x > c.x + c.width || pt.y < c.y || pt.y > c.y + c.height) await this.zoomOut();
     }
-    await this.moveTo(px, py, ms);
+    await this.moveTo(pt.x, pt.y, ms);
     await sleep(110);
+    const again = await this.clickPoint(element, x, y);
+    if (!again) {
+      // The page re-rendered under the cursor - a card refresh, a toast: settle, then glide again.
+      if (!retry) throw new Error(`click(): the target moved away during the glide - ${element}`);
+      await sleep(900);
+      return this.click(target, { ms: Math.round(ms * 0.6), x, y, retry: false });
+    }
+    if (Math.abs(again.x - pt.x) > 3 || Math.abs(again.y - pt.y) > 3) {
+      await this.moveTo(again.x, again.y, 220);
+      await sleep(80);
+    }
     await this.page.mouse.down();
     await sleep(80);
     await this.page.mouse.up();
@@ -1403,7 +1512,8 @@ export async function captureCard(
 
 /**
  * Joins scenes with cross-fades into one MP4, and writes the captions as
- * <name>.srt next to it. Returns the length, the subtitles and chapter marks.
+ * <name>.srt next to it. Returns the length, the subtitles, chapter marks and the
+ * timeline - where every scene starts.
  */
 export async function render(scenes, out, { fade = 0.45 } = {}) {
   const sizes = new Set(scenes.map((s) => `${s.size.width}x${s.size.height}`));
@@ -1434,7 +1544,13 @@ export async function render(scenes, out, { fade = 0.45 } = {}) {
   if (subtitles) writeFileSync(subtitles, srt(cues));
   const duration = totalDuration(durations, fade);
   console.log(`${out}: ${duration.toFixed(1)}s`);
-  return { file: resolve(out), duration, subtitles, chapters: chapters(scenes, fade) };
+  return {
+    file: resolve(out),
+    duration,
+    subtitles,
+    chapters: chapters(scenes, fade),
+    timeline: timeline(scenes, fade)
+  };
 }
 
 /* ---------- Edit --------------------------------------------------------- */
@@ -1483,6 +1599,63 @@ export async function freeze(scene, holds, { name = `${scene.name}-hold`, dir = 
 export async function readable(scene, { min = 4, skip = [], name = `${scene.name}-readable`, dir = 'out' } = {}) {
   const holds = readableHolds(scene.cues ?? [], { min, skip });
   return holds.length ? freeze(scene, holds, { name, dir }) : scene;
+}
+
+/**
+ * Plays a whole take `factor` times faster and moves its captions along - to fit a take to
+ * its slot without cutting its holds. Keep the factor below about 1.5, or the cursor races.
+ */
+export async function speed(scene, factor, { name = `${scene.name}-x${factor}`, dir = 'out' } = {}) {
+  const cues = speedCues(scene.cues ?? [], factor);
+  mkdirSync(resolve(dir), { recursive: true });
+  const file = resolve(dir, `${name}.mp4`);
+  await ffmpeg(['-i', scene.file, '-vf', `setpts=PTS/${factor},fps=30`, '-an', ...encode, file]);
+  return { ...scene, name, file, duration: scene.duration / factor, cues };
+}
+
+/**
+ * Renders an HTML snippet to a transparent PNG at the video's size - a lower third, a device
+ * frame, a badge - for overlayImage(). Size it in pixels of `size` (the stage's `director.size`).
+ */
+export async function layer(browser, html, out, { size = { width: 1920, height: 1080 } } = {}) {
+  mkdirSync(dirname(resolve(out)), { recursive: true });
+  const page = await browser.newPage({ viewport: size, deviceScaleFactor: 1 });
+  await page.setContent(
+    `<!doctype html><meta charset="utf-8"><body style="margin:0;background:transparent">${html}</body>`
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: resolve(out), omitBackground: true });
+  await page.close();
+  return resolve(out);
+}
+
+/**
+ * Lays a still image from layer() over a scene from `from` until `to` seconds, faded in and
+ * out - a persona's lower third at the start of the scene they act in. Returns a scene.
+ */
+export async function overlayImage(
+  scene,
+  image,
+  { from = 0.6, to = 6, name = `${scene.name}-overlay`, dir = 'out' } = {}
+) {
+  const graph = overlayGraph({ from, to: Math.min(to, scene.duration) });
+  mkdirSync(resolve(dir), { recursive: true });
+  const file = resolve(dir, `${name}.mp4`);
+  await ffmpeg([
+    '-i',
+    scene.file,
+    '-loop',
+    '1',
+    '-i',
+    resolve(image),
+    '-filter_complex',
+    graph,
+    '-map',
+    '[v]',
+    ...encode,
+    file
+  ]);
+  return { ...scene, name, file };
 }
 
 /* ---------- Retouch ------------------------------------------------------ */
