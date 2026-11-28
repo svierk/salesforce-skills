@@ -1,8 +1,8 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "prototype-pilot",
-  "version": "0.0.0",
-  "description": "Build clickable web and mobile app prototypes on Salesforce-shaped data for pitches, bids and customer workshops - in the customer's brand with authentic assets, a panel that shows the records behind each screen, and scripted checks before hand-over.",
+  "version": "0.1.0",
+  "description": "Build clickable web and mobile app prototypes on Salesforce-shaped data for pitches, bids and customer workshops - in the customer's brand with authentic assets, on a phone, a tablet or in a browser window, with a panel that shows the records behind each screen, scripted checks and a shareable export.",
   "author": {
     "name": "Sebastiano Schwarz",
     "url": "https://github.com/svierk"
