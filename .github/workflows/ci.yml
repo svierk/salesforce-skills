@@ -38,8 +38,14 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      # The formatting gate of the Salesforce DevOps Starter Kit - Prettier
+      # only, there is no Salesforce metadata for the Code Analyzer here.
       - name: Check Formatting
-        run: npm run prettier:verify
+        uses: svierk/sfdx-code-review@v1.1.1
+        with:
+          code-analyzer: 'false'
+          prettier: 'true'
+          prettier-command: npm run prettier:verify
 
       # The CLI comes from the dev dependencies; npm puts its bin on the PATH.
       - name: Validate Manifests and Schemas
