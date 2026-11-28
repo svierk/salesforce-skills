@@ -93,6 +93,9 @@ The viewer sees who is logged in - the name in "Created by" and "Owner" fields, 
 - **Login As instead of a second alias.** When the CLI user is an admin and the org lets administrators log in as any user, log the stage in as the admin and open `/servlet/servlet.su?oid=<org id>&suorgadminid=<user id>&retURL=<path>`. Lightning then shows a "Logged in as" banner - find its selector in a probe and put it into `hide`.
 - **The persona's settings show.** Time zone and locale decide every date and time on screen - a meeting at 1:00 AM gives the setting away. Check them before the first take.
 - **The persona's email may be someone's real address** - a colleague's login reused for the demo. It appears in email composers, "From" fields and generated documents: blur it there.
+- **The persona's locale also reads what you type.** With a German locale a number input takes a decimal comma: typing `63.5` saves 635. Write values in the persona's format, and check a still of every typed number.
+- **The name on screen sets the narration.** The logged-in user's name is visible; the cast person who acts in that scene is that user, with their pronouns ([the cast](storyboard.md#the-cast)).
+- **The acting persona's face on the avatar.** When one demo user plays every role, the avatar in the header can still show who acts now - the portrait of the cast person of each scene. It is presentation, like a lower third: the talk track says that one demo user plays all roles, for the question that comes.
 
 Demo data makes or breaks a pitch. Records should fit the prospect's industry, have plausible names, amounts and dates relative to today, and fill every field the click path shows. Plan the data with the user, then load it - after a yes - with the Salesforce CLI:
 
@@ -104,6 +107,27 @@ Click paths that create or change records leave traces. Prefer showing existing 
 
 - **Record in story order from a known state.** Summaries and recommendations read the whole record: an AI summary in scene 1 picks up the visit that scene 5 created. Write down the baseline (record ids, statuses), reset to it with the user's OK, then record the scenes in order.
 - **Fill what the story looks at.** An empty Home page or an empty related list undermines the story; seed a few plausible records for today - after a yes - and note them for the reset.
+- **Nothing from later in the story.** A record page recorded after the fact shows its future: a status already Completed, follow-up tasks in the feed, a related list of later records. Hide those parts for the take, or reset the state as below.
+- **Re-recording a step the story has passed.** To film a work order before its visit when the visit is done: note the current values, set the record and its children back with a yes, record, and restore in a `finally` - then query that the restore took. Leave records alone whose updates fire managed-package triggers or flows (scheduling, visit verification); hide them instead.
+
+### Customer logo and persona avatars
+
+The Salesforce logo in the header and the user's avatar are what a prospect's eye finds first. Two ways to show theirs, without an org change:
+
+- **While recording** - the stage's `css`. In November 2026 the header logo was `.slds-global-header__logo` and the avatar a `div.branding-user-profile.bgimg` with the photo as background, not an `img`; verify with a probe:
+
+  ```js
+  const css = (face) => `.slds-global-header__logo { background-image: url(${logo}) !important; background-size: contain !important;
+      background-position: left center !important; width: 300px !important }
+    .branding-user-profile.bgimg { background-image: url(${face}) !important; background-size: cover !important }
+    .branding-user-profile.bgimg > * { visibility: hidden !important }`;
+  ```
+
+  `logo` and `face` are data URLs. Switch the face between scenes with `page.addStyleTag`, before the scene starts.
+
+- **After the fact** - when the takes exist and a retake would repeat side effects, retouch them frame by frame ([recording.md](recording.md#retouching)): find the old logo by its colour in every frame (it follows zooms), measure the header background next to it for the backdrop's dimming, clear the logo, and `drawImage` the new one and the persona's portrait - placed relative to the found logo, dimmed by the same factor. Under an overlay that covers the whole page, such as a file preview, draw only on pixels of the header layer (`keep`), so the overlay's icons and text stay. Render the logo and the portraits with `layer()` at every pixel height the takes need and draw them 1:1 at whole pixels: a logo of a few dozen pixels, shrunk from a large master, loses the evenness of its letters. Clear a few pixels past the old logo's box - its soft edge reaches beyond it - and fill row by row from beside it (`fillFromLeft`), which matches the dimmed header too. A take that is scaled later - into a device frame, a picture in picture - is scaled first and branded after, at its final size. Under a backdrop the old logo's dimmed edge fails the colour test and its box shrinks: take that for dimming, not for a zoom, or the avatar lands beside its place. Read magnified stills of normal, dimmed, zoomed and covered frames.
+
+Either way the product stays the product: logo and avatar only - not the navigation, the colours of the interface or anything the story claims ([storyboard.md](storyboard.md#visual-language)).
 
 ## AI features
 
@@ -150,15 +174,18 @@ A retake repeats everything the click path does - and some of it cannot be undon
 
 Verify on your org - these change with releases.
 
-| Quirk                                                                          | What works                                                                                                                                     |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Escape` closes LWC modals                                                     | Do not press it to close a dropdown inside a modal; click elsewhere or use `Tab`                                                               |
-| Checkboxes in `lightning-input` ignore clicks on the hidden input              | Click the visible `.slds-checkbox_faux`, then verify `isChecked()`                                                                             |
-| A combobox pick does not always register                                       | Check the combobox's `data-value` after picking and retry - a blank field in the video is the cost                                             |
-| Texts such as "Contacts (6)" are split across elements                         | Anchor on the row, header or card, not on the combined text                                                                                    |
-| Element boxes inside canvases (flow builders, charts) do not match the drawing | Zoom onto the container without a frame                                                                                                        |
-| Mobile web may be disabled in an org - a phone emulation lands in Classic      | Record mobile scenes on a real device, or show them on desktop                                                                                 |
-| A narrow field truncates its value ("..")                                      | Fix the page if it is yours; otherwise widen it with `page.addStyleTag` for the take only, and tell the user that the page itself is unchanged |
+| Quirk                                                                            | What works                                                                                                                                                |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Escape` closes LWC modals                                                       | Do not press it to close a dropdown inside a modal; click elsewhere or use `Tab`                                                                          |
+| Checkboxes in `lightning-input` ignore clicks on the hidden input                | Click the visible `.slds-checkbox_faux`, then verify `isChecked()`                                                                                        |
+| A combobox pick does not always register                                         | Check the combobox's `data-value` after picking and retry - a blank field in the video is the cost                                                        |
+| Texts such as "Contacts (6)" are split across elements                           | Anchor on the row, header or card, not on the combined text                                                                                               |
+| Element boxes inside canvases (flow builders, charts) do not match the drawing   | Zoom onto the container without a frame                                                                                                                   |
+| Mobile web may be disabled in an org - a phone emulation lands in Classic        | Record mobile scenes on a real device, or show them on desktop in a device frame and say so ([recording.md](recording.md#lower-thirds-and-device-frames)) |
+| A record URL opens the record in another app than the console the story uses     | Open it inside the current app: `$A.get('e.force:navigateToSObject').setParams({ recordId }).fire()` through `page.evaluate`, or click to it              |
+| A console app restores the record tabs of the last session                       | Close every open tab before the first scene                                                                                                               |
+| Related lists and the feed render late, inside shadow roots - `hide` misses them | Hide them by their title from a `requestAnimationFrame` loop that walks the shadow roots, started before the scene                                        |
+| A narrow field truncates its value ("..")                                        | Fix the page if it is yours; otherwise widen it with `page.addStyleTag` for the take only, and tell the user that the page itself is unchanged            |
 
 ## Marketing Cloud Next
 

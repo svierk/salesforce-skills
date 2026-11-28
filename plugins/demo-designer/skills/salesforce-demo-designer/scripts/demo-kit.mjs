@@ -124,6 +124,23 @@ export function chapters(scenes, fade) {
   return scenes.flatMap((scene, i) => (scene.chapter ? [`${mmss(offsets[i])} ${scene.chapter}`] : []));
 }
 
+/**
+ * Where each scene starts and ends in the joined video - the timecodes a narration script
+ * and a talk track need, also for scenes without a chapter mark.
+ */
+export function timeline(scenes, fade) {
+  const offsets = sceneOffsets(
+    scenes.map((s) => s.duration),
+    fade
+  );
+  return scenes.map((scene, i) => ({
+    name: scene.name,
+    chapter: scene.chapter,
+    start: +offsets[i].toFixed(3),
+    end: +(offsets[i] + scene.duration).toFixed(3)
+  }));
+}
+
 /* ---------- Edit: pure helpers ------------------------------------------- */
 
 /**
@@ -242,6 +259,29 @@ export function readableHolds(cues, { min = 4, skip = [] } = {}) {
     }));
 }
 
+/** Scene cues on a take played `factor` times faster. */
+export function speedCues(cues, factor) {
+  if (!(factor > 0)) throw new Error('speed(): the factor must be above 0.');
+  return cues.map((cue) => ({
+    ...cue,
+    start: cue.start / factor,
+    end: cue.end === undefined ? undefined : cue.end / factor
+  }));
+}
+
+/**
+ * ffmpeg filter graph that lays a still image (input 1, the video's size, transparent where
+ * the video shows) over the video (input 0) from `from` until `to` seconds, faded in and out.
+ */
+export function overlayGraph({ from, to, fadeIn = 0.4, fadeOut = 0.5 }) {
+  if (!(to - fadeOut >= from + fadeIn))
+    throw new Error(`overlayImage(): ${from}-${to}s is too short for a ${fadeIn}s fade in and a ${fadeOut}s fade out.`);
+  return (
+    `[1:v]format=rgba,fade=t=in:st=${from}:d=${fadeIn}:alpha=1,fade=t=out:st=${+(to - fadeOut).toFixed(3)}:d=${fadeOut}:alpha=1[l];` +
+    '[0:v][l]overlay=0:0:shortest=1,format=yuv420p[v]'
+  );
+}
+
 /* ---------- Retouch: pure helpers ---------------------------------------- */
 
 // A frame is { data, width, height }: raw RGB, three bytes a pixel, rows top to bottom.
@@ -327,6 +367,73 @@ const clampBox = (frame, { x, y, width, height }) => {
 };
 
 /** Copies `box` from one frame into another of the same size - a clean toolbar over a noisy one. */
+/**
+ * Draws an RGBA image (from loadImage) into `box` of an RGB frame, blended by its alpha - for
+ * a logo or a portrait in place of what a take shows. An image of the box's size at whole-pixel
+ * coordinates is copied 1:1; otherwise it is resampled, averaging every source pixel under a
+ * target pixel when it shrinks. Small text and logos stay sharpest when rendered at the exact
+ * size (`layer()`) and drawn at whole pixels. `dim` multiplies the colours, for a page under a
+ * modal backdrop: the brightness of the page's background in this frame against its undimmed
+ * value. `keep(r, g, b)` limits it to pixels of the layer underneath, so the icons and text of
+ * an overlay on top stay.
+ */
+export function drawImage(frame, image, box, { dim = 1, keep = null } = {}) {
+  const { data, width, height } = frame;
+  const x0 = Math.max(0, Math.floor(box.x));
+  const y0 = Math.max(0, Math.floor(box.y));
+  const x1 = Math.min(width, Math.ceil(box.x + box.width));
+  const y1 = Math.min(height, Math.ceil(box.y + box.height));
+  const sx = image.width / box.width;
+  const sy = image.height / box.height;
+  // Samples per target pixel and axis: one when enlarging, enough to cover the footprint when shrinking.
+  const nx = Math.max(1, Math.ceil(sx));
+  const ny = Math.max(1, Math.ceil(sy));
+  const texel = (ix, iy, acc) => {
+    const i = (iy * image.width + ix) * 4;
+    const a = image.data[i + 3] / 255;
+    acc[3] += a;
+    for (let c = 0; c < 3; c++) acc[c] += image.data[i + c] * a;
+  };
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const acc = [0, 0, 0, 0];
+      let samples = 0;
+      for (let j = 0; j < ny; j++) {
+        for (let i = 0; i < nx; i++) {
+          // Source position of this sample (pixel centres), clamped to the image.
+          const u = Math.min(image.width - 1, Math.max(0, (x - box.x + (i + 0.5) / nx) * sx - 0.5));
+          const v = Math.min(image.height - 1, Math.max(0, (y - box.y + (j + 0.5) / ny) * sy - 0.5));
+          const ux = Math.floor(u);
+          const vy = Math.floor(v);
+          const fx = u - ux;
+          const fy = v - vy;
+          const ux1 = Math.min(image.width - 1, ux + 1);
+          const vy1 = Math.min(image.height - 1, vy + 1);
+          const part = [0, 0, 0, 0];
+          for (const [ix, iy, w] of [
+            [ux, vy, (1 - fx) * (1 - fy)],
+            [ux1, vy, fx * (1 - fy)],
+            [ux, vy1, (1 - fx) * fy],
+            [ux1, vy1, fx * fy]
+          ]) {
+            if (!w) continue;
+            const t = [0, 0, 0, 0];
+            texel(ix, iy, t);
+            for (let c = 0; c < 4; c++) part[c] += t[c] * w;
+          }
+          for (let c = 0; c < 4; c++) acc[c] += part[c];
+          samples++;
+        }
+      }
+      const alpha = acc[3] / samples;
+      if (alpha < 0.003) continue;
+      const o = (y * width + x) * 3;
+      if (keep && !keep(data[o], data[o + 1], data[o + 2])) continue;
+      for (let c = 0; c < 3; c++) data[o + c] = Math.round(data[o + c] * (1 - alpha) + (acc[c] / acc[3]) * dim * alpha);
+    }
+  }
+}
+
 export function copyRegion(from, to, box) {
   const { x0, y0, x1, y1 } = clampBox(to, box);
   for (let y = y0; y < y1; y++)
@@ -875,13 +982,14 @@ export async function stage(
     conceal: denyPattern(conceal),
     cursor
   });
-  return new Director(await context.newPage(), { width, height, scale });
+  return new Director(await context.newPage(), { width, height, scale }, { ...DEFAULT_THEME, ...theme });
 }
 
 class Director {
-  constructor(page, viewport) {
+  constructor(page, viewport, theme = DEFAULT_THEME) {
     this.page = page;
     this.viewport = viewport;
+    this.theme = theme;
     this.size = outputSize(viewport);
     this.mouse = { x: viewport.width / 2, y: viewport.height / 2 };
     this.sceneStart = null;
@@ -913,25 +1021,93 @@ class Director {
   }
 
   /**
-   * Glides to the element - scrolling it into view first if needed - and clicks it.
-   * While zoomed, the camera first pulls back when the element lies outside the crop.
+   * A point inside the element that really receives the click: the top-most element there,
+   * through shadow roots, is the element or inside it - not a sticky header, a dialog, a
+   * toast - and the point lies outside the caption band. Null when there is none.
    */
-  async click(target, { ms = 600, x = 0.5, y = 0.5 } = {}) {
+  async clickPoint(element, fx = 0.5, fy = 0.5) {
+    const band = 115; // the caption band plus a margin, in CSS pixels
+    const top = this.theme.captionPosition === 'top';
+    return element.evaluate(
+      (el, [fx, fy, band, top]) => {
+        const r = el.getBoundingClientRect();
+        const up = (n) => n.parentElement || n.getRootNode?.().host || null;
+        const inside = (n) => {
+          for (let h = n; h; h = up(h)) if (h === el) return true;
+          return false;
+        };
+        const deepHit = (x, y) => {
+          let hit = document.elementFromPoint(x, y);
+          while (hit?.shadowRoot) {
+            const inner = hit.shadowRoot.elementFromPoint(x, y);
+            if (!inner || inner === hit) break;
+            hit = inner;
+          }
+          return hit;
+        };
+        const minY = top ? band : 2;
+        const maxY = top ? innerHeight - 2 : innerHeight - band;
+        const tries = [
+          [fx, fy],
+          [0.5, 0.5],
+          [0.3, 0.5],
+          [0.7, 0.5],
+          [0.5, 0.3],
+          [0.5, 0.7],
+          [0.15, 0.5],
+          [0.85, 0.5]
+        ];
+        for (const [a, b] of tries) {
+          const x = r.left + r.width * a;
+          const y = r.top + r.height * b;
+          if (y < minY || y > maxY || x < 2 || x > innerWidth - 2) continue;
+          if (inside(deepHit(x, y))) return { x, y };
+        }
+        return null;
+      },
+      [fx, fy, band, top]
+    );
+  }
+
+  /**
+   * Glides to the element and clicks it - only where the element itself is on top, clear of
+   * the caption band. Scrolls it towards the middle when it is covered or off screen, measures
+   * again after the glide (layout shifts, a card that re-renders) and retries once. Throws
+   * instead of clicking something else. While zoomed, the camera first pulls back when the
+   * point lies outside the crop.
+   */
+  async click(target, { ms = 600, x = 0.5, y = 0.5, retry = true } = {}) {
     const element = this.locate(target);
     await element.waitFor({ state: 'visible' });
-    let box = await element.boundingBox();
-    if (box.y < 0 || box.y + box.height > this.viewport.height) {
-      await this.scrollToElement(element);
-      box = await element.boundingBox();
+    let pt = await this.clickPoint(element, x, y);
+    if (!pt) {
+      await this.scrollToElement(element, { offset: Math.round(this.viewport.height * 0.35), ms: 700 }).catch(() => {});
+      await sleep(250);
+      pt = await this.clickPoint(element, x, y);
     }
-    const px = box.x + box.width * x;
-    const py = box.y + box.height * y;
+    if (!pt) {
+      await element.evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'nearest' }));
+      await sleep(500);
+      pt = await this.clickPoint(element, x, y);
+    }
+    if (!pt) throw new Error(`click(): the target is covered or off screen - ${element}`);
     if (this.cam.scale > 1) {
       const c = cropOf(this.cam, this.viewport);
-      if (px < c.x || px > c.x + c.width || py < c.y || py > c.y + c.height) await this.zoomOut();
+      if (pt.x < c.x || pt.x > c.x + c.width || pt.y < c.y || pt.y > c.y + c.height) await this.zoomOut();
     }
-    await this.moveTo(px, py, ms);
+    await this.moveTo(pt.x, pt.y, ms);
     await sleep(110);
+    const again = await this.clickPoint(element, x, y);
+    if (!again) {
+      // The page re-rendered under the cursor - a card refresh, a toast: settle, then glide again.
+      if (!retry) throw new Error(`click(): the target moved away during the glide - ${element}`);
+      await sleep(900);
+      return this.click(target, { ms: Math.round(ms * 0.6), x, y, retry: false });
+    }
+    if (Math.abs(again.x - pt.x) > 3 || Math.abs(again.y - pt.y) > 3) {
+      await this.moveTo(again.x, again.y, 220);
+      await sleep(80);
+    }
     await this.page.mouse.down();
     await sleep(80);
     await this.page.mouse.up();
@@ -1403,7 +1579,8 @@ export async function captureCard(
 
 /**
  * Joins scenes with cross-fades into one MP4, and writes the captions as
- * <name>.srt next to it. Returns the length, the subtitles and chapter marks.
+ * <name>.srt next to it. Returns the length, the subtitles, chapter marks and the
+ * timeline - where every scene starts.
  */
 export async function render(scenes, out, { fade = 0.45 } = {}) {
   const sizes = new Set(scenes.map((s) => `${s.size.width}x${s.size.height}`));
@@ -1434,7 +1611,13 @@ export async function render(scenes, out, { fade = 0.45 } = {}) {
   if (subtitles) writeFileSync(subtitles, srt(cues));
   const duration = totalDuration(durations, fade);
   console.log(`${out}: ${duration.toFixed(1)}s`);
-  return { file: resolve(out), duration, subtitles, chapters: chapters(scenes, fade) };
+  return {
+    file: resolve(out),
+    duration,
+    subtitles,
+    chapters: chapters(scenes, fade),
+    timeline: timeline(scenes, fade)
+  };
 }
 
 /* ---------- Edit --------------------------------------------------------- */
@@ -1483,6 +1666,63 @@ export async function freeze(scene, holds, { name = `${scene.name}-hold`, dir = 
 export async function readable(scene, { min = 4, skip = [], name = `${scene.name}-readable`, dir = 'out' } = {}) {
   const holds = readableHolds(scene.cues ?? [], { min, skip });
   return holds.length ? freeze(scene, holds, { name, dir }) : scene;
+}
+
+/**
+ * Plays a whole take `factor` times faster and moves its captions along - to fit a take to
+ * its slot without cutting its holds. Keep the factor below about 1.5, or the cursor races.
+ */
+export async function speed(scene, factor, { name = `${scene.name}-x${factor}`, dir = 'out' } = {}) {
+  const cues = speedCues(scene.cues ?? [], factor);
+  mkdirSync(resolve(dir), { recursive: true });
+  const file = resolve(dir, `${name}.mp4`);
+  await ffmpeg(['-i', scene.file, '-vf', `setpts=PTS/${factor},fps=30`, '-an', ...encode, file]);
+  return { ...scene, name, file, duration: scene.duration / factor, cues };
+}
+
+/**
+ * Renders an HTML snippet to a transparent PNG at the video's size - a lower third, a device
+ * frame, a badge - for overlayImage(). Size it in pixels of `size` (the stage's `director.size`).
+ */
+export async function layer(browser, html, out, { size = { width: 1920, height: 1080 } } = {}) {
+  mkdirSync(dirname(resolve(out)), { recursive: true });
+  const page = await browser.newPage({ viewport: size, deviceScaleFactor: 1 });
+  await page.setContent(
+    `<!doctype html><meta charset="utf-8"><body style="margin:0;background:transparent">${html}</body>`
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: resolve(out), omitBackground: true });
+  await page.close();
+  return resolve(out);
+}
+
+/**
+ * Lays a still image from layer() over a scene from `from` until `to` seconds, faded in and
+ * out - a persona's lower third at the start of the scene they act in. Returns a scene.
+ */
+export async function overlayImage(
+  scene,
+  image,
+  { from = 0.6, to = 6, name = `${scene.name}-overlay`, dir = 'out' } = {}
+) {
+  const graph = overlayGraph({ from, to: Math.min(to, scene.duration) });
+  mkdirSync(resolve(dir), { recursive: true });
+  const file = resolve(dir, `${name}.mp4`);
+  await ffmpeg([
+    '-i',
+    scene.file,
+    '-loop',
+    '1',
+    '-i',
+    resolve(image),
+    '-filter_complex',
+    graph,
+    '-map',
+    '[v]',
+    ...encode,
+    file
+  ]);
+  return { ...scene, name, file };
 }
 
 /* ---------- Retouch ------------------------------------------------------ */
@@ -1540,6 +1780,19 @@ export async function retouch(video, out, edit, { report = false } = {}) {
   await finished;
   console.log(`${report ? video : out}: ${changed} of ${index} frames ${report ? 'to retouch' : 'retouched'}`);
   return { frames: index, changed };
+}
+
+/** An image file (PNG with transparency, JPEG) as { data (RGBA), width, height }, for drawImage(). */
+export async function loadImage(file) {
+  const { width, height } = await videoSize(file);
+  const data = execFileSync(
+    await ffmpegBin(),
+    ['-loglevel', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'],
+    {
+      maxBuffer: width * height * 4 + 1024
+    }
+  );
+  return { data, width, height };
 }
 
 /** One frame of a video as { data, width, height } - a clean reference to patch others from. */

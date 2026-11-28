@@ -19,6 +19,7 @@ import {
   cutDuration,
   cutGraph,
   denyPattern,
+  drawImage,
   fillFromLeft,
   findAreas,
   findBlips,
@@ -30,11 +31,14 @@ import {
   isEditable,
   joinCues,
   outputSize,
+  overlayGraph,
   plain,
   readableHolds,
   replaceText,
   sceneOffsets,
+  speedCues,
   srt,
+  timeline,
   totalDuration,
   unionRect
 } from '../../plugins/demo-designer/skills/salesforce-demo-designer/scripts/demo-kit.mjs';
@@ -232,6 +236,46 @@ describe('subtitles and chapters', () => {
   });
 });
 
+describe('timeline, speed and overlays', () => {
+  test('gives every scene its start and end in the joined video, with or without a chapter', () => {
+    const scenes = [
+      { name: 'intro', duration: 3, chapter: 'Intro' },
+      { name: 'bridge', duration: 6 },
+      { name: 'visit', duration: 20, chapter: 'Visit' }
+    ];
+    assert.deepEqual(timeline(scenes, 0.5), [
+      { name: 'intro', chapter: 'Intro', start: 0, end: 3 },
+      { name: 'bridge', chapter: undefined, start: 2.5, end: 8.5 },
+      { name: 'visit', chapter: 'Visit', start: 8, end: 28 }
+    ]);
+  });
+
+  test('moves captions with a faster take', () => {
+    assert.deepEqual(
+      speedCues(
+        [
+          { start: 2.4, end: 6, text: 'Seven checks' },
+          { start: 9, text: 'Open' }
+        ],
+        1.2
+      ),
+      [
+        { start: 2, end: 5, text: 'Seven checks' },
+        { start: 7.5, end: undefined, text: 'Open' }
+      ]
+    );
+    assert.throws(() => speedCues([], 0), /above 0/);
+  });
+
+  test('fades a still in and out over the video', () => {
+    const graph = overlayGraph({ from: 0.6, to: 6 });
+    assert.match(graph, /fade=t=in:st=0\.6:d=0\.4:alpha=1/);
+    assert.match(graph, /fade=t=out:st=5\.5:d=0\.5:alpha=1/);
+    assert.match(graph, /\[0:v\]\[l\]overlay=0:0:shortest=1,format=yuv420p\[v\]$/);
+    assert.throws(() => overlayGraph({ from: 1, to: 1.5 }), /too short/);
+  });
+});
+
 describe('typing', () => {
   test('accepts text fields, textareas, contenteditable and frames', () => {
     assert.ok(isEditable({ tag: 'INPUT' }));
@@ -414,6 +458,50 @@ describe('retouch', () => {
     const before = Buffer.from(frame.data);
     assert.equal(replaceText(frame, { x: 0, y: 0, width: 20, height: 10 }, new Float32Array(200).fill(1)), false);
     assert.deepEqual(frame.data, before);
+  });
+});
+
+describe('drawImage', () => {
+  const white = () => ({ data: Buffer.alloc(4 * 3, 255), width: 2, height: 2 });
+  const red = (alpha = 255) => ({
+    data: Buffer.from([255, 0, 0, alpha].concat([255, 0, 0, alpha], [255, 0, 0, alpha], [255, 0, 0, alpha])),
+    width: 2,
+    height: 2
+  });
+
+  test('paints an opaque image into its box', () => {
+    const frame = white();
+    drawImage(frame, red(), { x: 0, y: 0, width: 2, height: 2 });
+    assert.deepEqual([...frame.data.subarray(0, 3)], [255, 0, 0]);
+    assert.deepEqual([...frame.data.subarray(9, 12)], [255, 0, 0]);
+  });
+
+  test('leaves transparent pixels and the frame outside the box alone', () => {
+    const frame = white();
+    drawImage(frame, red(0), { x: 0, y: 0, width: 2, height: 2 });
+    drawImage(frame, red(), { x: 0, y: 0, width: 1, height: 1 });
+    assert.deepEqual([...frame.data.subarray(0, 3)], [255, 0, 0]);
+    assert.deepEqual([...frame.data.subarray(3, 12)], Array(9).fill(255));
+  });
+
+  test('averages every source pixel when it shrinks the image', () => {
+    // 4x1 stripes red, white, red, white into one pixel: pink, not the colour of one sampled stripe.
+    const stripes = {
+      data: Buffer.from([255, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 255, 255, 255, 255, 255]),
+      width: 4,
+      height: 1
+    };
+    const frame = { data: Buffer.alloc(3, 0), width: 1, height: 1 };
+    drawImage(frame, stripes, { x: 0, y: 0, width: 1, height: 1 });
+    assert.deepEqual([...frame.data], [255, 128, 128]);
+  });
+
+  test('dims the image with the page and spares pixels an overlay covers', () => {
+    const frame = white();
+    frame.data.set([20, 20, 20], 3); // an overlay's icon on top
+    drawImage(frame, red(), { x: 0, y: 0, width: 2, height: 2 }, { dim: 0.5, keep: (r) => r > 100 });
+    assert.deepEqual([...frame.data.subarray(0, 3)], [128, 0, 0]);
+    assert.deepEqual([...frame.data.subarray(3, 6)], [20, 20, 20]);
   });
 });
 

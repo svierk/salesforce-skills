@@ -15,6 +15,8 @@ Read the images, then check:
 
 - [ ] Every card and caption readable to the end without pausing, by someone who sees it for the first time ([timing](storyboard.md#timing)), and not covering the subject of its beat
 - [ ] Every claim true - numbers, versions, "new" (ground rule 3); illustrative numbers only when the user asked, and named as such
+- [ ] Names, roles and pronouns the same on cards, lower thirds, captions, narration and talk track - and matching the user logged in on screen ([the cast](storyboard.md#the-cast))
+- [ ] Nothing on screen from later in the story - statuses, tasks, related records ([salesforce.md](salesforce.md#personas-and-demo-data))
 - [ ] Nothing private in frame: real names, emails, phone numbers, the user's photo, internal URLs, org banners - and in a shared org nothing of other clients: run `leaks()` and read the stills, including dropdowns and pickers
 - [ ] No retouching left to see: run the retouch rule on the result, it finds nothing ([recording.md](recording.md#retouching))
 - [ ] The cursor visible where something happens, and clicks land on what the caption names
@@ -50,6 +52,8 @@ Long demos go through several rounds. For each one:
 - **Answer the question asked.** When the user asks for an opinion ("what do you think?"), give one with the trade-off, then build it.
 - **Several clips at once?** Put one local HTML page with all of them looping next to the files and open the folder for the user, instead of asking them to play each file.
 - **Log the round** - request, changes, learnings - next to the scripts, and keep chapter marks current when lengths change.
+- **A version per round** once the user has shared a video: `out/v2/`, `out/v3/` next to each other, never overwritten - the link in someone's inbox keeps showing what they saw.
+- **Ask what happens off screen** when a round asks for "more story": the [world around the screen](storyboard.md#the-world-around-the-screen) is usually what is missing.
 
 ## Files
 
@@ -62,6 +66,7 @@ Long demos go through several rounds. For each one:
 | `<name>.webp`           | Animated WebP in full colour for a README: `ffmpeg -i in.mp4 -vf fps=24 -c:v libwebp_anim -quality 82 -loop 0 out.webp`. A docs site plays the MP4 or a WebM instead, with one frame as poster |
 | Narrated version        | `addAudio(video, 'voice.m4a', '<name>-narrated.mp4')`                                                                                                                                          |
 | `talk-track-<lang>.md`  | What the presenter says while the video plays - see [Talk track](#talk-track)                                                                                                                  |
+| `voice-over-<lang>.md`  | The script a narrator records: one block per scene with its start from `timeline`, the wording rules, the cast's pronouns and a pronunciation table for names and places                       |
 | `storyboard.mjs` + data | The demo itself - re-run for the next prospect, release or language                                                                                                                            |
 
 Copy the deliverables to the place agreed in the brief, named so they sort and say what they are: `<product>-<format>-<audience or version>.mp4`, for a bid `<prospect>-<requirement or chapter>.mp4`.
@@ -70,11 +75,12 @@ Copy the deliverables to the place agreed in the brief, named so they sort and s
 
 When someone presents the video live - a pitch, a steering committee, a sprint review - give them the words that go with it, in the language they present in:
 
-- **One section per chapter,** headed with its time from the chapter marks (`0:59 – 1:08 · Journey shell`), a stage direction in italics (what is on screen, when the next card comes) and the text to say.
+- **One section per chapter,** headed with its time (`0:59 – 1:08 · Journey shell`), a stage direction in italics (what is on screen, when the next card comes) and the text to say. Take the times from `timeline` - it has the generated scenes between chapters too.
 - **About 2 words a second** - a live speaker is slower than a narrator (2.5) and looks at the audience. Fit each section's text to its length; a section that runs over pushes the speaker behind the video.
-- **Up front:** the key message in one sentence, and what the speaker must know - the data is fictitious, which numbers are illustrative, that AI results vary from run to run.
+- **Up front:** the key message in one sentence, and what the speaker must know - the data is fictitious, which numbers are illustrative, that AI results vary from run to run - plus the wording rules, the cast with pronouns, and how to say names and places.
 - **Likely questions** at the end, as a table with honest answers - "Are the numbers real?", "Where does the data come from?", "Can the AI be wrong?".
 - **Kept in step.** Update it in every feedback round that changes the video: longer cards and cut beats move every time after them, and a talk track that runs behind the video is worse than none.
+- **One link.** Once it is shared with a team, update the same page in place and say at the top what is new in this version. Read it first: when others commented or edited, work their changes in, never over them.
 
 Write it as Markdown next to the video, or publish it as a page when the speaker should read it on a tablet.
 
