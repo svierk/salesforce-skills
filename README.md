@@ -47,7 +47,7 @@ Built around the [Salesforce Prototype Starter](https://github.com/svierk/salesf
 | Plugin                                        | For                                               | Does                                                                                                                                                                          | Status  |
 | --------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | [🎬 demo-designer](plugins/demo-designer)     | Consultants, presales, developers, product owners | Storyboard, record and render demo videos with cursor, captions, cards and subtitles - for bids and pitches, sprint reviews, teasers and training                             | Preview |
-| [🛩️ prototype-pilot](plugins/prototype-pilot) | Consultants, presales, architects                 | Build clickable web and mobile app prototypes on Salesforce-shaped data in the customer's brand - with the records behind each screen, presenter features and scripted checks | Planned |
+| [🛩️ prototype-pilot](plugins/prototype-pilot) | Consultants, presales, architects                 | Build clickable web and mobile app prototypes on Salesforce-shaped data in the customer's brand - with the records behind each screen, presenter features and scripted checks | Preview |
 
 ## 🚀 Install
 
@@ -62,6 +62,7 @@ In Claude Code:
 /plugin install multi-framework-wizard@salesforce-skills
 /plugin install hxl-hero@salesforce-skills
 /plugin install demo-designer@salesforce-skills
+/plugin install prototype-pilot@salesforce-skills
 ```
 
 In editors without the `/plugin` command, the CLI does the same: `claude plugin marketplace add svierk/salesforce-skills`, then `claude plugin install <plugin>@salesforce-skills`.
@@ -82,7 +83,8 @@ To give a whole team the skills, add the marketplace and the plugins to the **pr
     "lwc-crafter@salesforce-skills": true,
     "multi-framework-wizard@salesforce-skills": true,
     "hxl-hero@salesforce-skills": true,
-    "demo-designer@salesforce-skills": true
+    "demo-designer@salesforce-skills": true,
+    "prototype-pilot@salesforce-skills": true
   }
 }
 ```

@@ -60,9 +60,17 @@
       "name": "demo-designer",
       "source": "./plugins/demo-designer",
       "description": "Design and record polished demo videos of Salesforce orgs, apps and sites - scripted click paths with cursor, captions, intro and outro cards, transitions and subtitles - for bids and pitches, sprint reviews, release teasers and training.",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "category": "showcase",
       "keywords": ["salesforce", "demo", "video", "screencast", "presales"]
+    },
+    {
+      "name": "prototype-pilot",
+      "source": "./plugins/prototype-pilot",
+      "description": "Build clickable web and mobile app prototypes on Salesforce-shaped data for pitches, bids and customer workshops - in the customer's brand with authentic assets, on a phone, a tablet or in a browser window, with a panel that shows the records behind each screen, scripted checks and a shareable export.",
+      "version": "0.1.0",
+      "category": "showcase",
+      "keywords": ["salesforce", "prototype", "mobile-app", "presales", "react"]
     }
   ]
 }
