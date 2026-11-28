@@ -683,6 +683,13 @@ export function findBlips(d1, d2, { threshold = 0.6, ratio = 0.35 } = {}) {
 }
 
 /** Single-frame stalls inside motion: a frame that repeats while the frames around it move. */
+/**
+ * Height of the band a click keeps clear of, in CSS pixels: the caption plus a margin while a
+ * caption shows, nothing while none does - so a header under a top caption, such as a
+ * prototype's device switch, can be clicked once the caption is hidden.
+ */
+export const captionBand = (shown) => (shown ? 115 : 0);
+
 export function findStalls(d1, { moving = 0.4, still = 0.05 } = {}) {
   const hits = [];
   for (let i = 1; i + 1 < d1.length; i++)
@@ -1023,10 +1030,10 @@ class Director {
   /**
    * A point inside the element that really receives the click: the top-most element there,
    * through shadow roots, is the element or inside it - not a sticky header, a dialog, a
-   * toast - and the point lies outside the caption band. Null when there is none.
+   * toast - and the point lies outside the caption band while a caption shows. Null when there is none.
    */
   async clickPoint(element, fx = 0.5, fy = 0.5) {
-    const band = 115; // the caption band plus a margin, in CSS pixels
+    const band = captionBand(this.captionShown);
     const top = this.theme.captionPosition === 'top';
     return element.evaluate(
       (el, [fx, fy, band, top]) => {
@@ -1045,8 +1052,8 @@ class Director {
           }
           return hit;
         };
-        const minY = top ? band : 2;
-        const maxY = top ? innerHeight - 2 : innerHeight - band;
+        const minY = top ? Math.max(band, 2) : 2;
+        const maxY = top ? innerHeight - 2 : innerHeight - Math.max(band, 2);
         const tries = [
           [fx, fy],
           [0.5, 0.5],
@@ -1239,6 +1246,7 @@ class Director {
     const now = Date.now() / 1000;
     this.closeCue(now);
     if (text && this.sceneStart !== null) this.cues.push({ start: now - this.sceneStart, text: plain(text) });
+    this.captionShown = Boolean(text);
     await this.page.evaluate(([b, t]) => window.__demo?.caption(b, t), [badge ?? null, text ?? null]);
   }
 
