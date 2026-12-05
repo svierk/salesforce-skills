@@ -19,6 +19,7 @@ body:
         - hxl-hero
         - demo-designer
         - prototype-pilot
+        - story-smith
     validations:
       required: true
   - type: input

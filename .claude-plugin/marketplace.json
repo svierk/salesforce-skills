@@ -71,6 +71,14 @@
       "version": "0.1.0",
       "category": "showcase",
       "keywords": ["salesforce", "prototype", "mobile-app", "presales", "react"]
+    },
+    {
+      "name": "story-smith",
+      "source": "./plugins/story-smith",
+      "description": "Build interactive explainers, points of view, training modules and bid pages as one web page per story - chapters with calculators, self-checks, before-and-after sliders and quizzes, facts from dated sources, scripted checks per chapter, window size and language, shared as an offline file and an A4 PDF.",
+      "version": "0.1.0",
+      "category": "showcase",
+      "keywords": ["salesforce", "enablement", "presales", "training", "react"]
     }
   ]
 }

@@ -48,7 +48,7 @@ Built around two template repositories: the [Salesforce Prototype Starter](https
 | --------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | [🎬 demo-designer](plugins/demo-designer)     | Consultants, presales, developers, product owners | Storyboard, record and render demo videos with cursor, captions, cards and subtitles - for bids and pitches, sprint reviews, teasers and training                             | Preview |
 | [🛩️ prototype-pilot](plugins/prototype-pilot) | Consultants, presales, architects                 | Build clickable web and mobile app prototypes on Salesforce-shaped data in the customer's brand - with the records behind each screen, presenter features and scripted checks | Preview |
-| [📖 story-smith](plugins/story-smith)         | Consultants, presales, enablement leads           | Build interactive points of view, training modules and bid pages - with calculators, self-checks and quizzes, dated sources, scripted checks, an offline file and a PDF       | Planned |
+| [📖 story-smith](plugins/story-smith)         | Consultants, presales, enablement leads           | Build interactive points of view, training modules and bid pages - with calculators, self-checks and quizzes, dated sources, scripted checks, an offline file and a PDF       | Preview |
 
 ## 🚀 Install
 
@@ -64,6 +64,7 @@ In Claude Code:
 /plugin install hxl-hero@salesforce-skills
 /plugin install demo-designer@salesforce-skills
 /plugin install prototype-pilot@salesforce-skills
+/plugin install story-smith@salesforce-skills
 ```
 
 In editors without the `/plugin` command, the CLI does the same: `claude plugin marketplace add svierk/salesforce-skills`, then `claude plugin install <plugin>@salesforce-skills`.
@@ -85,7 +86,8 @@ To give a whole team the skills, add the marketplace and the plugins to the **pr
     "multi-framework-wizard@salesforce-skills": true,
     "hxl-hero@salesforce-skills": true,
     "demo-designer@salesforce-skills": true,
-    "prototype-pilot@salesforce-skills": true
+    "prototype-pilot@salesforce-skills": true,
+    "story-smith@salesforce-skills": true
   }
 }
 ```
