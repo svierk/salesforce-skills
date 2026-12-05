@@ -42,9 +42,7 @@ Built around [Polyglot Arcade](https://github.com/svierk/polyglot-arcade) - Sale
 
 ### Showcase
 
-Built around the [Salesforce Prototype Starter](https://github.com/svierk/salesforce-prototype-starter) - clickable web and mobile apps on Salesforce-shaped data, shown on a phone, a tablet or in a browser window, in the customer's brand, with the records behind each screen in view and a click path that is checked on every device. The Prototype Pilot builds customer prototypes from it; the Demo Designer records them - and orgs, apps and sites - as videos on Playwright, Google Chrome and ffmpeg, finished like a hand-edited screencast.
-
-Built around the [Salesforce Story Starter](https://github.com/svierk/salesforce-story-starter) too - interactive explainers, points of view and training modules as one page per story, with calculators, self-checks and quizzes to try out, shared as an offline file and an A4 PDF. The Story Smith writes them for enablement, clients and bids.
+Built around two template repositories: the [Salesforce Prototype Starter](https://github.com/svierk/salesforce-prototype-starter) for clickable apps on Salesforce-shaped data, and the [Salesforce Story Starter](https://github.com/svierk/salesforce-story-starter) for interactive points of view and training modules. The Prototype Pilot and the Story Smith build from them; the Demo Designer records the results - and orgs, apps and sites - as finished videos.
 
 | Plugin                                        | For                                               | Does                                                                                                                                                                          | Status  |
 | --------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
