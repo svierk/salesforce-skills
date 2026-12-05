@@ -1,6 +1,6 @@
 # Verified in an org
 
-What Polyglot Arcade v1.1.0 to v1.3.0, and where it says so Salesforce's Pronto sample, verified in scratch orgs on Winter '27 (API 68.0, with metadata at 67.0 and 68.0), October and November 2026, and what the official documentation of that release did not say. Every line is a fixed point, not the current truth - check it again when a step fails on a later release, and update the project's docs with what you find.
+What Polyglot Arcade v1.1.0 to v1.3.0, and where it says so Salesforce's Pronto sample or the HXL Collection spike, verified in scratch orgs on Winter '27 (API 68.0, with metadata at 67.0 and 68.0), October and November 2026, and what the official documentation of that release did not say. Every line is a fixed point, not the current truth - check it again when a step fails on a later release, and update the project's docs with what you find.
 
 ## Turning HXL on
 
@@ -42,7 +42,10 @@ What Polyglot Arcade v1.1.0 to v1.3.0, and where it says so Salesforce's Pronto 
 - Without the permission set with `agentAccesses`, a user sees no Agentforce icon and no error.
 - With it, a user needs neither the licence `EinsteinGPTCopilotPsl` nor `CopilotSalesforceUser`. Both widgets rendered for a Standard Platform User in Polyglot Arcade, and Pronto's widget for a Standard User and an admin.
 - A scratch org without the Agentforce settings has no `EinsteinGPTCopilotPsl`, no sObject `BotDefinition` and no metadata type `AiAuthoringBundle`. With them it has all three.
-- A link to the org's `my.salesforce.com` domain in an action's output became the text `URL_Redacted`, also inside a widget's `action/openLink`, so the button opened `/lightning/n/URL_Redacted`. A path works. A `.salesforce.app` URL in the same channel stayed intact, for a reason not found. Community reports tie the replacement to the org's Trusted URLs.
+- A link to the org's `my.salesforce.com` domain in an action's output became the text `URL_Redacted`, also inside a widget's `action/openLink`, so the button opened `/lightning/n/URL_Redacted`. A path works.
+- The replacement depends on the org's **Trusted URLs** (`CspTrustedSite`), per host (HXL Collection spike, December 2026): with an active Trusted URL for `https://<org>.my.salesforce.com` - context `All`, every CSP directive off - the full link reached the panel; the `lightning.force.com` link of the same record stayed `URL_Redacted` until it had an entry of its own. Polyglot Arcade's `.salesforce.app` link stayed intact because that org has a Trusted URL for `https://*.salesforce.app`. MCP clients get every link unchanged.
+- Apex cannot tell the channels apart to pick a link: `System.Request.getCurrent().getQuiddity()` is `INVOCABLE_ACTION` for a call from the MCP server and for one from an agent.
+- A follow-up question that a widget's `action/sendMessage` posts is an ordinary turn, and the model can answer it in text without a card. In the HXL Collection spike a list agent without a flag did so in the panel once, and in 1 of 9 preview turns; the flag of [when the card has to appear](agentforce-channel.md#when-the-card-has-to-appear) gave 27 of 27 turns with one action and one card, over four actions and button follow-ups.
 - The model can claim an action without calling it: "The disc was dropped in column 4", with no call in the trace and the game unchanged.
 - A card appears only when the model calls the platform tool `__show_tool_results__` after the action. Its inputs are `caption` and `tool_ids`, and the caption becomes the text above the card. A deterministic `run @actions` executes the action and shows no card.
 - An instruction to call an action "for every message" looped until the agent answered "I have reached my processing limit". `available when` on a variable that `before_reasoning` resets each turn stopped it.
