@@ -48,6 +48,7 @@ node proto-check.mjs preview --url http://localhost:5173 --views invite,home,ass
 - [🧙 Multi-Framework Wizard](../multi-framework-wizard) turns the prototype into a real React UI bundle on an org's data.
 - [⚡ LWC Crafter](../lwc-crafter) builds a screen as a Lightning web component for Lightning Experience or Experience Cloud.
 - [🦸 HXL Hero](../hxl-hero) brings the experience into Claude, ChatGPT or Slackbot as widgets.
+- [📖 Story Smith](../story-smith) writes the point of view, training or bid page around the prototype - with a business case, a roadmap and the prototype's preview.
 - [🧭 DevOps Operator](../devops-operator) handles commits and pull requests once the prototype lives in a team repository.
 
 ## Requirements

@@ -62,6 +62,7 @@ This skill does its whole job on its own. When other skills from the same market
 - **Multi-Framework Wizard** - when the prototype turns into a real app on an org: a React UI bundle on the same screens, with the panel's records becoming real queries.
 - **LWC Crafter** - when a screen becomes a Lightning web component in Lightning Experience or an Experience Cloud site.
 - **HXL Hero** - when the experience should appear inside Claude, ChatGPT or Slackbot as widgets on the org's data.
+- **Story Smith** - when the prototype needs a story around it: a point of view, a bid page or a training with a business case and a roadmap, linking to the prototype or showing its preview.
 - **DevOps Operator** - commits and pull requests once the prototype lives in a team repository with a workflow.
 
 ## Reference map

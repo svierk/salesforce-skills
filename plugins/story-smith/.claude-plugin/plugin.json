@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "story-smith",
+  "version": "0.0.0",
+  "description": "Build interactive explainers, points of view, training modules and bid pages as one web page per story - chapters with calculators, self-checks, before-and-after sliders and quizzes, facts from dated sources, scripted checks per chapter, window size and language, shared as an offline file and an A4 PDF.",
+  "author": {
+    "name": "Sebastiano Schwarz",
+    "url": "https://github.com/svierk"
+  },
+  "homepage": "https://github.com/svierk/salesforce-skills/tree/main/plugins/story-smith",
+  "repository": "https://github.com/svierk/salesforce-skills",
+  "license": "MIT",
+  "keywords": ["salesforce", "enablement", "presales", "training", "react"]
+}

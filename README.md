@@ -44,10 +44,13 @@ Built around [Polyglot Arcade](https://github.com/svierk/polyglot-arcade) - Sale
 
 Built around the [Salesforce Prototype Starter](https://github.com/svierk/salesforce-prototype-starter) - clickable web and mobile apps on Salesforce-shaped data, shown on a phone, a tablet or in a browser window, in the customer's brand, with the records behind each screen in view and a click path that is checked on every device. The Prototype Pilot builds customer prototypes from it; the Demo Designer records them - and orgs, apps and sites - as videos on Playwright, Google Chrome and ffmpeg, finished like a hand-edited screencast.
 
+Built around the [Salesforce Story Starter](https://github.com/svierk/salesforce-story-starter) too - interactive explainers, points of view and training modules as one page per story, with calculators, self-checks and quizzes to try out, shared as an offline file and an A4 PDF. The Story Smith writes them for enablement, clients and bids.
+
 | Plugin                                        | For                                               | Does                                                                                                                                                                          | Status  |
 | --------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | [🎬 demo-designer](plugins/demo-designer)     | Consultants, presales, developers, product owners | Storyboard, record and render demo videos with cursor, captions, cards and subtitles - for bids and pitches, sprint reviews, teasers and training                             | Preview |
 | [🛩️ prototype-pilot](plugins/prototype-pilot) | Consultants, presales, architects                 | Build clickable web and mobile app prototypes on Salesforce-shaped data in the customer's brand - with the records behind each screen, presenter features and scripted checks | Preview |
+| [📖 story-smith](plugins/story-smith)         | Consultants, presales, enablement leads           | Build interactive points of view, training modules and bid pages - with calculators, self-checks and quizzes, dated sources, scripted checks, an offline file and a PDF       | Planned |
 
 ## 🚀 Install
 
@@ -132,6 +135,7 @@ Salesforce publishes its own skills and plugins in [`forcedotcom/sf-skills`](htt
 | Widgets and MCP                         | `platform-lightning-widgets`, single widgets and Lightning types | The chain around a widget in every client: turning HXL on, sign-in, activation, access, checks (HXL Hero) |
 | End-to-end UI tests                     | -                                                                | UTAM tests from story to release (E2E Automator)                                                          |
 | Demo videos                             | -                                                                | Scripted recordings (Demo Designer)                                                                       |
+| Points of view, trainings, bid pages    | -                                                                | Interactive stories with dated sources, an offline file and a PDF (Story Smith)                           |
 
 Good to know when you use both:
 
