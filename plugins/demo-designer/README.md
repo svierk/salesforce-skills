@@ -60,6 +60,7 @@ await render(scenes, 'out/quote-demo.mp4'); // plus quote-demo.srt and chapter m
 - [🧙 Multi-Framework Wizard](../multi-framework-wizard) builds and fixes the React and Angular UI bundles and embedded apps a demo shows.
 - [🦸 HXL Hero](../hxl-hero) builds and fixes the widgets that Claude, ChatGPT or Slackbot render; the demo records them in the client.
 - [🛩️ Prototype Pilot](../prototype-pilot) builds clickable prototypes on the [Salesforce Prototype Starter](https://github.com/svierk/salesforce-prototype-starter); this skill records them along the click path the pilot checked, with the data panel beside the device - the starter ships a [storyboard](https://github.com/svierk/salesforce-prototype-starter/tree/main/demo) to start from.
+- [📖 Story Smith](../story-smith) builds interactive points of view, trainings and bid pages on the [Salesforce Story Starter](https://github.com/svierk/salesforce-story-starter); every chapter is a deep link and `?lang=` picks the language, so a walkthrough records chapter by chapter.
 - [🧪 E2E Automator](../e2e-automator) owns automated UI tests - a demo script is not a test, and does not become one.
 - [🧭 DevOps Operator](../devops-operator) deploys to the demo org and commits the storyboard script, if the team keeps it in Git.
 - Salesforce's `salesforce-test-drive` plugin builds a capability end to end as a guided walkthrough; what it builds can be recorded here like any other org.
