@@ -34,7 +34,7 @@ npm install playwright-core
 cp <skill dir>/scripts/mcp-try.mjs .
 ```
 
-Without Google Chrome, `npx playwright install chrome` installs it - ask first, it is a system change. The token file lives in the workspace with owner-only rights; delete the workspace when done.
+Without Google Chrome, `npx playwright install chrome` installs it - ask first, it is a system change. The token file lives in the workspace with owner-only rights; delete the workspace when done. `mcp-try.mjs` writes it to the current directory - run it with the workspace as the current directory, not only its path, or pass `--token-file <path>` - otherwise it lands in the repository.
 
 ## Through the MCP server
 

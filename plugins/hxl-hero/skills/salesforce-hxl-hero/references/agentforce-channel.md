@@ -131,11 +131,16 @@ reasoning:
             set @variables.move_played = True
 ```
 
-Keep this for actions that need it. It takes the choice away from the model, which an ordinary question does not want.
+Keep this for actions that need it. It takes the choice away from the model, which an ordinary question does not want - unless the agent exists to answer with cards. An agent whose every answer is a card, and whose widgets post follow-up questions with `action/sendMessage`, needs the same flag for every action: without it, a follow-up can come back as text only ([verified.md](verified.md#agentforce-in-lightning)). Name the flag after the result (`has_result`), set it in every action, and make every action `available when` it is false.
 
 ## Links in a widget
 
-A link to the org's `my.salesforce.com` domain in an action's output arrives as the text `URL_Redacted` ([verified.md](verified.md#agentforce-in-lightning)), so a button leads to a page that does not exist. Let the wrapper return a path such as `/lightning/app/c__<app>/n/<tab>`, and keep the full URL for the MCP channel. The replaced link is visible in the output of `sf agent preview`, so check it there before opening the panel.
+A link in an action's output arrives as the text `URL_Redacted` unless a Trusted URL of the org covers its host ([verified.md](verified.md#agentforce-in-lightning)), so a button leads to a page that does not exist. MCP clients get the link unchanged and need it absolute. Two ways to serve both channels:
+
+- **A Trusted URL for the org's My Domain** (`CspTrustedSite`, context `All`, every CSP directive off) - then one absolute link works in both. The host differs per org: let the setup script create the entry from `URL.getOrgDomainUrl()` instead of shipping it as metadata. Matching is per host - `lightning.force.com` needs its own entry. Rule 7: it is an org-wide setting.
+- **A path for the panel** - let a wrapper return `/lightning/app/c__<app>/n/<tab>` and keep the full URL for the MCP channel. Apex cannot tell the channels apart by itself, so this needs the wrapper.
+
+The replaced link is visible in the output of `sf agent preview` - in the shown result, not in the action's output - so check it there before opening the panel.
 
 ## Access
 
