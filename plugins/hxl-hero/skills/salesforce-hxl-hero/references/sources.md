@@ -33,19 +33,26 @@ Without the GitHub CLI: `https://raw.githubusercontent.com/svierk/polyglot-arcad
 
 ## Salesforce documentation
 
-| Question                                                               | Where                                                                                                                                                                         |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What HXL is, prerequisites, channels                                   | HXL Developer Guide, `https://developer.salesforce.com/docs/platform/hxl/` - pages `overview`, `guide/get-started.html`, `guide/prerequisites.html`, `guide/hxl-rich-ui.html` |
-| Widget files: composition, configuration, schema, `meta` (if, forEach) | `guide/hxl-widget-composition.html`, `guide/hxl-widget-configuration.html`, `guide/hxl-widget-schema.html`                                                                    |
-| Components and their properties, HXL Lightning types                   | `references/hxl-reference-about/<component>.html` (`table`, `list`, `button`, ...), `references/hxl-reference-about/hxl-lightning-types.html`                                 |
-| Mapping a widget for MCP, with all files                               | `guide/hxl-widget-example-mapping-mcp.html`                                                                                                                                   |
-| Apex action, custom MCP server, org setup, connecting clients          | `guide/hxl-mcp-channels.html`, `hxl-mcp-apex.html`, `hxl-mcp-server.html`, `hxl-mcp-setup-org.html`, `hxl-mcp-setup-client.html`                                              |
-| Hosted MCP servers: External Client App, scopes, client configuration  | `https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/` - `setup-overview.html`, `create-external-client-app.html`, `claude.html`, `chatgpt.html`          |
-| Custom Lightning types: object- and Apex-based, configuration files    | `https://developer.salesforce.com/docs/platform/lightning-types/guide/` - `lightning-types-object.html`, `lightning-types-apex.html`, `lightning-types-core.html`             |
-| Interactive playground                                                 | `https://www.headlessexperiencelayer.com`                                                                                                                                     |
-| What changed in a release                                              | The release notes and the Salesforce Developers Blog post for the release                                                                                                     |
+| Question                                                                | Where                                                                                                                                                                         |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What HXL is, prerequisites, channels                                    | HXL Developer Guide, `https://developer.salesforce.com/docs/platform/hxl/` - pages `overview`, `guide/get-started.html`, `guide/prerequisites.html`, `guide/hxl-rich-ui.html` |
+| Widget files: composition, configuration, schema, `meta` (if, forEach)  | `guide/hxl-widget-composition.html`, `guide/hxl-widget-configuration.html`, `guide/hxl-widget-schema.html`                                                                    |
+| Components and their properties, HXL Lightning types                    | `references/hxl-reference-about/<component>.html` (`table`, `list`, `button`, ...), `references/hxl-reference-about/hxl-lightning-types.html`                                 |
+| Mapping a widget for MCP, with all files                                | `guide/hxl-widget-example-mapping-mcp.html`                                                                                                                                   |
+| Apex action, custom MCP server, org setup, connecting clients           | `guide/hxl-mcp-channels.html`, `hxl-mcp-apex.html`, `hxl-mcp-server.html`, `hxl-mcp-setup-org.html`, `hxl-mcp-setup-client.html`                                              |
+| Hosted MCP servers: External Client App, scopes, client configuration   | `https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/` - `setup-overview.html`, `create-external-client-app.html`, `claude.html`, `chatgpt.html`          |
+| Custom Lightning types: object- and Apex-based, configuration files     | `https://developer.salesforce.com/docs/platform/lightning-types/guide/` - `lightning-types-object.html`, `lightning-types-apex.html`, `lightning-types-core.html`             |
+| Components with their status (GA, Beta, Developer Preview, Coming soon) | HXL Playground, `https://www.headlessexperiencelayer.com` - `#components`; guide pages `guide/playground.html`, `playground-components.html`, `playground-widgets.html`       |
+| Icon names, actions, table column types and their limits                | `references/hxl-reference-about/hxl-lightning-types.html`                                                                                                                     |
+| Images: formats, `data:` URIs, Trusted URL and CSP                      | `references/hxl-reference-about/image.html`, `guide/hxl-widget-composition.html` ("Use Static Resources in Widgets")                                                          |
+| Salesforce's own walk-through of both channels, with Pronto             | Developers Blog, `https://developer.salesforce.com/blogs/2026/10/building-interactive-ui-with-hxl` (October 2026)                                                             |
+| Partners: tools from packaged Apex, what can be packaged                | `https://www.salesforce.com/blog/the-partners-guide-to-the-headless-experience-layer/` (September 2026)                                                                       |
+| Testing an MCP server and its MCP Apps with a UI                        | MCPJam, `https://www.mcpjam.com`, recommended by the HXL guide (`guide/hxl-mcp-setup-client.html`)                                                                            |
+| What changed in a release                                               | The release notes and the Salesforce Developers Blog post for the release                                                                                                     |
 
-The guides render most of their content on the server, but code samples sit in attributes of `dx-code-block` elements and some samples are only screenshots. If a fetched page has text but no code, read the raw HTML: `curl -sL <page> | grep -o 'code-block="[^"]*"'`, and unescape the HTML entities. The guides leave out much of what a working setup needs - [verified.md](verified.md) has what was checked in an org.
+Every page of the guides is also served as Markdown, code samples included: replace `.html` with `.md` - `curl -sL https://developer.salesforce.com/docs/platform/hxl/guide/hxl-rich-ui.md`. Read that instead of the HTML, whose code samples sit in attributes of `dx-code-block` elements. Some samples are only screenshots - the MCP server definition in `hxl-mcp-server` is one. The guides leave out much of what a working setup needs - [verified.md](verified.md) has what was checked in an org.
+
+Marketing pages and release blog posts name more channels than the guide - Microsoft Teams, mobile, WhatsApp, React, Lightning Web Components. Only the guide's list of supported applications counts ([design.md](design.md#channels)).
 
 ## The org itself
 
@@ -83,6 +90,8 @@ sf org list metadata --metadata-type Settings -o <alias> --json
 | `experience-lwc-widget-assess`, `-migrate`  | Whether an existing component can become a widget, and the conversion                          |
 
 Agent Script with a custom Lightning type has a recipe in [`trailheadapps/agent-script-recipes`](https://github.com/trailheadapps/agent-script-recipes) (`customLightningTypes`); the HXL guide's page `agentforce-action-output` shows the same link through Setup.
+
+The HXL guide's page `hxl-vibes` runs `platform-widget-generate` and `platform-custom-lightning-type-generate` in Agentforce Vibes; it does not vibe-code an MCP server, and the widget skill does not look into the org for existing widgets.
 
 Outside an Aura Experience Site they do not cover sign-in, activating the server, permission sets, connecting a client or testing the chain, and none of them turns HXL on - that is this skill.
 

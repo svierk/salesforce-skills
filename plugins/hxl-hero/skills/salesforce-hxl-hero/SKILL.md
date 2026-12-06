@@ -72,7 +72,7 @@ Goal: tools and widgets the user agrees on before code - what each one answers, 
 2. **Fit.** HXL fits answers that are worth seeing - a ranking, a card, a short list with actions - in a client the users already have open. It does not fit input forms (widgets have no input fields), real-time interaction or anything that must write without a human in the loop - [references/design.md](references/design.md#when-hxl-fits).
 3. **Channel.** Claude, ChatGPT and Slackbot through a custom MCP server, or an Agentforce employee agent in Lightning. They share the widget but not the wiring - check the channel's status for the org's release, and start with one - [references/design.md](references/design.md#channels), [references/agentforce-channel.md](references/agentforce-channel.md).
 4. **Per tool:** the inputs (few, forgiving: a name or a key, a period), the outputs (what the widget shows plus flags that drive it, such as `hasEntries`), empty and error states as messages, and the buttons that lead to the next question or back to an app.
-5. **Per widget:** a sketch from the palette the org offers (`discoverUiComponents`), heading levels that fit every channel it serves, at most one primary button, and the domain's vocabulary - a leaderboard row looks like the apps' leaderboard rows.
+5. **Per widget:** a sketch from the palette the org offers (`discoverUiComponents`) - in the HXL Playground with mock data when the user wants to see it first - heading levels that fit every channel it serves, at most one primary button, and the domain's vocabulary - a leaderboard row looks like the apps' leaderboard rows ([references/widgets.md](references/widgets.md#prototyping-in-the-playground)).
 6. **Where it fits in the architecture:** next to UI bundles and microfrontends, the headless surface is a surface of its own with one role. With the Multi-Framework Wizard installed, hand the architecture question to it; otherwise write a short decision record - Polyglot Arcade's ADR 0003 and ADR 0004 are templates.
 
 ## Build
@@ -126,7 +126,8 @@ Goal: the tool's result and its widget seen before anyone opens a client - and t
    `render` loads the tool's widget resource - the same renderer the client embeds - into a minimal MCP Apps host and takes a screenshot. It runs from a workspace outside the repository with `playwright-core` and the installed Google Chrome - [references/testing.md](references/testing.md#workspace).
 
 3. **As a user without admin rights:** sign in once as a user with only the permission set. Tools that an admin sees and a user does not are the most common gap.
-4. **In the client:** the user connects and asks; screenshots from there go into the project's docs.
+4. **Other channels:** for a channel nobody can sign in to yet, preview the widget in the HXL Playground - a preview, not a verification - [references/testing.md](references/testing.md#channels-you-cannot-sign-in-to).
+5. **In the client:** the user connects and asks; screenshots from there go into the project's docs.
 
 ## Fix
 
@@ -167,7 +168,7 @@ When a hook of Salesforce's `salesforce-development` plugin refuses a raw `sf` c
 - [references/design.md](references/design.md) - when HXL fits, channels, tools and widgets from questions
 - [references/apex-tools.md](references/apex-tools.md) - the invocable action as a tool: shape, security, descriptions, tests
 - [references/lightning-types.md](references/lightning-types.md) - response and envelope types from the describe, the renderer
-- [references/widgets.md](references/widgets.md) - composition, palette, bindings, loops, conditions, formulas, actions, styling
+- [references/widgets.md](references/widgets.md) - composition, palette and component status, the playground, bindings, loops, conditions, formulas, actions, images, styling
 - [references/agentforce-channel.md](references/agentforce-channel.md) - a widget in an Agentforce agent in Lightning: one output, Apex-backed type, Agent Script, access, shipping it
 - [references/mcp-server.md](references/mcp-server.md) - the server definition, tool descriptions, resources, activation, URLs
 - [references/auth-and-clients.md](references/auth-and-clients.md) - the External Client App, OAuth, connecting Claude, ChatGPT and Slackbot

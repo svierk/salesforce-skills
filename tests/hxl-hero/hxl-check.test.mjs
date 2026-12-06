@@ -11,6 +11,7 @@ import {
   classBody,
   discover,
   findRoot,
+  imageProblems,
   invocableOutputs,
   invocableVariables
 } from '../../plugins/hxl-hero/skills/salesforce-hxl-hero/scripts/hxl-check.mjs';
@@ -40,6 +41,22 @@ describe('Apex parsing', () => {
       @InvocableMethod(label='Tool (beta)') global static List<Response> run(List<Request> r) { return null; }
     }`;
     assert.deepEqual(invocableOutputs(source), { responseClass: 'Response', outputs: ['total'] });
+  });
+});
+
+describe('image rules', () => {
+  test('accept a bound src and alt, and the formats the reference allows', () => {
+    assert.deepEqual(imageProblems({ src: '{!$attrs.imageUrl}', alt: '{!$attrs.title}' }), []);
+    assert.deepEqual(imageProblems({ src: 'https://cdn.example.com/photo.webp', alt: '' }), []);
+    assert.deepEqual(imageProblems({ src: 'data:image/png;base64,iVBORw0KGgo=', alt: 'Logo' }), []);
+  });
+
+  test('report a missing or long alt, SVG and data: URIs without base64', () => {
+    assert.match(imageProblems({ src: 'https://cdn.example.com/a.png' })[0], /without alt/);
+    assert.match(imageProblems({ src: 'https://cdn.example.com/a.png', alt: 'x'.repeat(126) })[0], /126 characters/);
+    assert.match(imageProblems({ src: 'https://cdn.example.com/logo.svg?v=2', alt: '' })[0], /SVG/);
+    assert.match(imageProblems({ src: 'data:image/svg+xml;base64,PHN2Zz4=', alt: '' })[0], /SVG/);
+    assert.match(imageProblems({ src: 'data:image/png,raw', alt: '' })[0], /base64/);
   });
 });
 
@@ -101,6 +118,8 @@ describe('a broken chain', () => {
     'widget-if-boolean',
     'widget-button-action',
     'widget-list-items',
+    'widget-image',
+    'widget-primary-buttons',
     'type-list',
     'type-apex-ref',
     'type-response-outputs',
@@ -139,6 +158,12 @@ describe('a broken chain', () => {
   test('suppresses a finding listed with a reason in .hxl-check-ignore, but not one without', () => {
     assert.equal(rules.has('mcp-hints'), false);
     assert.ok(findings.some((f) => f.rule === 'widget-files' && f.message.includes('ignoredWidget')));
+  });
+
+  test('counts buttons without variant as primary, but not buttons behind meta.if', () => {
+    const primaries = findings.filter((f) => f.rule === 'widget-primary-buttons');
+    assert.equal(primaries.length, 1);
+    assert.match(primaries[0].message, /"Open app", "Ask again"/);
   });
 
   test('only errors with errorsOnly', () => {

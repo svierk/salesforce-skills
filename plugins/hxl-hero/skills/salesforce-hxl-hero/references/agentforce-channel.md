@@ -140,6 +140,8 @@ A link in an action's output arrives as the text `URL_Redacted` unless a Trusted
 - **A Trusted URL for the org's My Domain** (`CspTrustedSite`, context `All`, every CSP directive off) - then one absolute link works in both. The host differs per org: let the setup script create the entry from `URL.getOrgDomainUrl()` instead of shipping it as metadata. Matching is per host - `lightning.force.com` needs its own entry. Rule 7: it is an org-wide setting.
 - **A path for the panel** - let a wrapper return `/lightning/app/c__<app>/n/<tab>` and keep the full URL for the MCP channel. Apex cannot tell the channels apart by itself, so this needs the wrapper.
 
+The HXL guide adds that a Trusted URL also makes Salesforce provision the Content Security Policy of the MCP server for that host - documented for images, not checked for an entry with every directive off. When a widget loads images from the same host, verify both channels after creating the entry.
+
 The replaced link is visible in the output of `sf agent preview` - in the shown result, not in the action's output - so check it there before opening the panel.
 
 ## Access

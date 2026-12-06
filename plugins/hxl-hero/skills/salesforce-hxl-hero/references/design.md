@@ -10,6 +10,7 @@ How to decide what an HXL experience shows, where, and for whom - before the fir
 | Questions people ask in a client they already use - Claude, ChatGPT, Slack   | Real-time interaction - a game loop, key input, drag and drop                 |
 | The same records the apps use, under the asking user's permissions           | Writes without a human in the loop, or anything the user may not do in the UI |
 | A next step as a button: open the app, ask the follow-up question            | Long workflows with many steps - that is an app or an agent with topics       |
+| Text, numbers, lists, tables, progress, images from a public host            | Charts - the palette has no chart component (Winter '27); images from the org |
 
 A widget is a view of one tool result. It shows data and offers buttons; buttons open a link or post a message as the user, which the client answers with another tool. That is enough for "show me and take me there" - not for an app.
 
@@ -29,6 +30,8 @@ A turn-based game or a choice made step by step does fit: every click is one mod
 | Claude, ChatGPT, Slackbot through MCP  | A custom MCP server, an External Client App for OAuth, two object-based Lightning types per tool (envelope and response)   | HXL guide `hxl-mcp-channels`; Slackbot with Block Kit renders no widgets                             |
 | Agentforce employee agent in Lightning | An action with one output, one Apex-backed Lightning type with a renderer ([agentforce-channel.md](agentforce-channel.md)) | HXL guide `agentforce-action-output`; Salesforce's `platform-lightning-type-widget-coordinate` skill |
 
+The HXL guide lists these four applications as supported for the beta: the Agentforce employee agent in Lightning Experience, Claude, ChatGPT and Slackbot - any other MCP client that supports MCP Apps may render the widget too, unverified. Marketing pages and release blog posts also name Microsoft Teams, mobile, WhatsApp, React and Lightning Web Components; none of them has documentation or wiring yet, so do not promise them.
+
 The widget is the same in both; the types and the wiring differ. Start with one channel and verify it end to end before adding the next. Polyglot Arcade verified the MCP channel with Claude in v1.1.0 and the Lightning channel in scratch orgs in v1.2.0 ([verified.md](verified.md)).
 
 ## Tools from questions
@@ -45,6 +48,11 @@ The widget is the same in both; the types and the wiring differ. Start with one 
 - **One `h1`, one primary button** per widget; the domain's vocabulary and order - a leaderboard row looks like the apps' leaderboard rows.
 - **Empty and error states** as a callout with the result's `message`; the list only when there is something to list.
 - **Numbers formatted in the widget** (`FORMATNUMBER`), dates already formatted by Apex in the asking user's locale and time zone when the widget's date functions are unclear for the release.
+
+## Licence and packaging
+
+- **Cost:** Salesforce's HXL page calls it a capability included in the platform licence, with no per-user fees. What the channel costs - Agentforce requests, the MCP client's own plan - is separate.
+- **Packaging:** at Winter '27 partners cannot package widgets and MCP server definitions; Salesforce says it is working on it (Partners Guide, September 2026). Until then a chain installs by deploy, and a partner ships its tools as Apex and the server definition as an example the customer deploys, with the External Client App owned by the customer.
 
 ## In the architecture
 
