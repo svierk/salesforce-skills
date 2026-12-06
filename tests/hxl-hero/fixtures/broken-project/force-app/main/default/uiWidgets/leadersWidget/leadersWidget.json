@@ -21,6 +21,49 @@
               "attributes": {
                 "label": "Nothing happens"
               }
+            },
+            {
+              "definition": "tile/image",
+              "attributes": {
+                "src": "https://cdn.example.com/logo.svg"
+              }
+            },
+            {
+              "definition": "tile/row",
+              "children": [
+                {
+                  "definition": "tile/button",
+                  "attributes": {
+                    "label": "Open app",
+                    "actions": {
+                      "click": [
+                        {
+                          "definition": "action/openLink",
+                          "attributes": {
+                            "url": "/lightning/n/Leaders"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "definition": "tile/button",
+                  "attributes": {
+                    "label": "Ask again",
+                    "actions": {
+                      "click": [
+                        {
+                          "definition": "action/sendMessage",
+                          "attributes": {
+                            "content": "Show the leaders again."
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
             }
           ]
         }

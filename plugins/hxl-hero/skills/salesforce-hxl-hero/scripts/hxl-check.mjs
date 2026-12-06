@@ -299,6 +299,20 @@ function components(node, out = []) {
   return out;
 }
 
+/** What the HXL image reference rules out for a tile/image; bound values are only checked for presence. */
+export function imageProblems({ src, alt }) {
+  const problems = [];
+  if (alt === undefined) problems.push('Image without alt - required; use "" for a decorative image');
+  else if (typeof alt === 'string' && !alt.includes('{!') && alt.length > 125)
+    problems.push(`Image alt has ${alt.length} characters - at most 125`);
+  if (typeof src !== 'string' || src.includes('{!')) return problems;
+  if (/^data:image\/svg|\.svg(?:[?#]|$)/i.test(src))
+    problems.push('Image src is SVG - only PNG, JPEG, GIF and WebP render');
+  else if (/^data:/i.test(src) && !/^data:[^,]*;base64,/i.test(src))
+    problems.push('Image src is a data: URI without ;base64 - it is rejected');
+  return problems;
+}
+
 function widgetFindings(widget) {
   const findings = [];
   const add = (file, severity, rule, message) => findings.push({ file, severity, rule, message });
@@ -350,6 +364,27 @@ function widgetFindings(widget) {
       }
     }
     for (const node of components(root)) {
+      if (node.definition === 'tile/image') {
+        for (const problem of imageProblems(node.attributes ?? {})) {
+          add(widget.bodyFile, 'warning', 'widget-image', problem);
+        }
+      }
+      const primaries = (node.children ?? []).filter(
+        (child) =>
+          child?.definition === 'tile/button' &&
+          !child.meta?.if &&
+          (child.attributes?.variant ?? 'primary') === 'primary'
+      );
+      if (primaries.length > 1) {
+        add(
+          widget.bodyFile,
+          'warning',
+          'widget-primary-buttons',
+          `${primaries.length} primary buttons side by side (${primaries
+            .map((b) => `"${b.attributes?.label ?? '?'}"`)
+            .join(', ')}) - a button without variant is primary; keep one per group`
+        );
+      }
       if (node.definition !== 'tile/button') continue;
       const actions = node.attributes?.actions?.click ?? [];
       if (!actions.some((a) => ['action/openLink', 'action/sendMessage'].includes(a.definition))) {

@@ -35,14 +35,14 @@ Drawn from Polyglot Arcade v1.3.0, Salesforce's HXL and Hosted MCP guides, and w
 
 ## The checker
 
-The skill's checker maps every tool - server, Apex class, envelope type, response type, widget - and checks 32 rules between them:
+The skill's checker maps every tool - server, Apex class, envelope type, response type, widget - and checks 35 rules between them:
 
 ```bash
 node scripts/hxl-check.mjs                 # map and findings of the project
 node scripts/hxl-check.mjs --json
 ```
 
-It reports widget bindings without an attribute, renderers that miss a widget attribute or bind outside `outputValues`, response types that do not match the Apex outputs, tools whose widget resource does not exist, tool classes no permission set grants, Apex without sharing or user mode, External Client Apps without the MCP scope or PKCE, tool descriptions that invite bundled calls and more. A finding the team decided to keep is suppressed with a reason.
+It reports widget bindings without an attribute, renderers that miss a widget attribute or bind outside `outputValues`, response types that do not match the Apex outputs, tools whose widget resource does not exist, tool classes no permission set grants, Apex without sharing or user mode, External Client Apps without the MCP scope or PKCE, tool descriptions that invite bundled calls, images that will not render, two primary buttons side by side and more. A finding the team decided to keep is suppressed with a reason.
 
 The preflight checks an org read-only - org type, API version, the HXL setting and whether it is on, widgets, MCP server definitions, External Client Apps:
 

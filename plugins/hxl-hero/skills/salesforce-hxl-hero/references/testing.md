@@ -67,6 +67,15 @@ Render every widget with real data and in the empty state, light and dark - and 
 
 Preview the published agent and assert its structured output, then look at the panel: [agentforce-channel.md](agentforce-channel.md#trying-it).
 
+## Channels you cannot sign in to
+
+`mcp-try.mjs render` draws the widget with the renderer an MCP client embeds; it does not show how Slackbot or the Agentforce panel lay a widget out.
+
+- **HXL Playground** - paste the widget's composition, fill the attributes with a real result from `mcp-try.mjs call`, and switch the preview between the channels ([widgets.md](widgets.md#prototyping-in-the-playground)). It shows layout, headings and buttons per channel, not the tool, the sign-in or the formulas against the org.
+- **MCPJam** - a tool for testing and debugging MCP servers and MCP Apps that the HXL guide recommends. Not yet tried against a Salesforce server here: note what it shows, and how it signs in, when it is used.
+
+Both are previews. A channel counts as verified only after the widget rendered in the real client; say which channel a screenshot or a claim comes from.
+
 ## In the client
 
 The user connects and asks; their screenshot is the final proof. Ask for the client's request and response view (Claude: the `</>` icon on the tool block) when something looks wrong - it shows the arguments the model sent.
