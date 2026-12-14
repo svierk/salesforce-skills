@@ -34,8 +34,8 @@ Then sign in as a user with the permission set and ask a question the tool answe
 
 ## Sign-in pitfalls
 
-- **The wrong org.** `test.salesforce.com` forwards to the My Domain used last in that browser. With several scratch orgs, open the right one first - `sf org open -o <alias>` - and connect again; or replace the host in the login URL with the org's My Domain and keep the rest.
+- **The wrong org.** Happens with the older server URL without `/d/`: `test.salesforce.com` forwards to the My Domain used last in that browser. Connect with the My Domain URL ([mcp-server.md](mcp-server.md#urls)), which names the org's own login page. To stay on the older URL, open the right org first - `sf org open -o <alias>` - and connect again; or replace the host in the login URL with the org's My Domain and keep the rest.
 - **"Log In with Email".** The login page starts with an email field; scratch usernames like `test-...@example.com` are not emails. Choose **Log In with Username**; the password comes in a second step.
 - **A scratch admin has no password.** `sf org generate password -o <alias>` sets one; show it only to the user who asked, for their own org.
 - **Registration screens** ("Register Your Mobile Phone") for new users can be skipped.
-- **Production and Developer Edition** sign in at `login.salesforce.com` - the URL without `/sandbox/`.
+- **Shared login hosts blocked.** An org that does not allow `login.salesforce.com` or `test.salesforce.com` needs the My Domain URL.

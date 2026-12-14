@@ -70,12 +70,18 @@ sf data create record --use-tooling-api -s McpServerAccess -v "DeveloperName=<na
 
 ## URLs
 
-| Org                                | Server URL                                                         | Sign-in at             |
-| ---------------------------------- | ------------------------------------------------------------------ | ---------------------- |
-| Production, Developer Edition      | `https://api.salesforce.com/platform/mcp/v1/custom/<name>`         | `login.salesforce.com` |
-| Sandbox, scratch org (`IsSandbox`) | `https://api.salesforce.com/platform/mcp/v1/sandbox/custom/<name>` | `test.salesforce.com`  |
+The URL contains the org's My Domain: the host without `.my.salesforce.com`, with dots as slashes. Setup shows it too - Quick Find **MCP Servers**, open the server.
 
-Decide from `SELECT IsSandbox FROM Organization`. The guides describe a My Domain variant for orgs that block the shared login hosts.
+| Org               | Server URL                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| Production        | `https://api.salesforce.com/platform/mcp/v1/d/<my-domain>/custom/<name>`                    |
+| Sandbox           | `https://api.salesforce.com/platform/mcp/v1/d/<my-domain>--<sandbox>/sandbox/custom/<name>` |
+| Scratch org       | `https://api.salesforce.com/platform/mcp/v1/d/<my-domain>/scratch/custom/<name>`            |
+| Developer Edition | `https://api.salesforce.com/platform/mcp/v1/d/<my-domain>/develop/custom/<name>`            |
+
+With this form the client signs in at the org's own My Domain. `mcp-connect.mjs` prints it; when it differs from Setup, use the one from Setup.
+
+**The older form** has no `/d/`: `.../v1/custom/<name>`, or `.../v1/sandbox/custom/<name>` for sandboxes and scratch orgs. It signs in at `login.salesforce.com` or `test.salesforce.com`, fails in orgs that block those hosts, and may go away ([verified.md](verified.md#the-mcp-server)). Replace it where a project's scripts or docs still build it. The script falls back to it only for hosts the new form does not cover, such as Trailhead Playgrounds.
 
 ## What the server returns
 

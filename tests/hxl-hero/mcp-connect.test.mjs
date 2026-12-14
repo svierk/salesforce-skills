@@ -6,13 +6,30 @@ import assert from 'node:assert/strict';
 import {
   activationStep,
   consumerKeyIn,
+  myDomainPath,
   parseArgs,
   serverUrl
 } from '../../plugins/hxl-hero/skills/salesforce-hxl-hero/scripts/mcp-connect.mjs';
 
-test('uses the sandbox URL for sandboxes and scratch orgs', () => {
-  assert.equal(serverUrl('arcade', true), 'https://api.salesforce.com/platform/mcp/v1/sandbox/custom/arcade');
-  assert.equal(serverUrl('arcade', false), 'https://api.salesforce.com/platform/mcp/v1/custom/arcade');
+const BASE = 'https://api.salesforce.com/platform/mcp/v1';
+
+test("puts the org's My Domain into the server URL", () => {
+  const url = (host, isSandbox) => serverUrl('arcade', `https://${host}.my.salesforce.com`, isSandbox);
+  assert.equal(url('acme', false), `${BASE}/d/acme/custom/arcade`);
+  assert.equal(url('acme--qa.sandbox', true), `${BASE}/d/acme--qa/sandbox/custom/arcade`);
+  assert.equal(url('acme-dev-ed.scratch', true), `${BASE}/d/acme-dev-ed/scratch/custom/arcade`);
+  assert.equal(url('acme-dev-ed.develop', false), `${BASE}/d/acme-dev-ed/develop/custom/arcade`);
+});
+
+test('accepts an instance URL with a trailing slash', () => {
+  assert.equal(myDomainPath('https://acme.my.salesforce.com/'), 'acme');
+});
+
+test('falls back to the shared URL for hosts the My Domain form does not cover', () => {
+  const playground = 'https://brave-otter-dev-ed.trailblaze.my.salesforce.com';
+  assert.equal(myDomainPath(playground), undefined);
+  assert.equal(serverUrl('arcade', playground, false), `${BASE}/custom/arcade`);
+  assert.equal(serverUrl('arcade', 'https://cs42.salesforce.com', true), `${BASE}/sandbox/custom/arcade`);
 });
 
 test('creates the access record, sets it active, or leaves it', () => {

@@ -104,7 +104,7 @@ Goal: the chain running in an org and a client connected - by hand once, and as 
    node <skill dir>/scripts/mcp-connect.mjs --target-org <alias> --server <name> --oauth-settings <eca>_glbloauth [--activate]
    ```
 
-   Without `--activate` it only reports. It prints the server URL - with `/sandbox/` for sandboxes and scratch orgs - and the OAuth client ID.
+   Without `--activate` it only reports. It prints the server URL - with the org's My Domain in it, as Setup shows it - and the OAuth client ID.
 
 6. **Connect the client** with the URL and client ID, sign in as a user with the permission set, ask a question that needs the tool - [references/auth-and-clients.md](references/auth-and-clients.md#clients). Warn about the waits: a new External Client App can take up to 30 minutes, a changed tool description about two minutes, a changed widget until the client reloads it.
 7. **One command for the team:** fold steps 2 to 5 into the project's setup script - the settings deploy before the main deploy, activation and the printout in its connect step, an HXL check in its preflight - [references/setup.md](references/setup.md#a-setup-that-is-safe-to-run-again). Document Connect Claude, the waits and the troubleshooting in the project's docs.
