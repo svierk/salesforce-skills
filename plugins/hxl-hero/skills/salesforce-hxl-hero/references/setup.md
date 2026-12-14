@@ -55,12 +55,12 @@ Turning it on accepts the beta terms for the org - **Setup → Headless Experien
 
 Fold the steps into the project's setup script, so the team gets the chain with one command and a second run changes nothing:
 
-| Step       | What it does for HXL                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Preflight  | Warns when the HXL setting or MCP server definitions are missing                                                         |
-| Deploy     | Deploys `Settings:UiWidget` first, then the project                                                                      |
-| Permission | Assigns the permission set that grants the tool classes                                                                  |
-| Connect    | Creates or activates `McpServerAccess`; prints the server URL (sandbox variant from `IsSandbox`) and the OAuth client ID |
+| Step       | What it does for HXL                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Preflight  | Warns when the HXL setting or MCP server definitions are missing                                                       |
+| Deploy     | Deploys `Settings:UiWidget` first, then the project                                                                    |
+| Permission | Assigns the permission set that grants the tool classes                                                                |
+| Connect    | Creates or activates `McpServerAccess`; prints the server URL (built from the org's My Domain) and the OAuth client ID |
 
 - **Idempotent:** creating `McpServerAccess` only when none exists; a redeploy of the External Client App keeps its consumer key.
 - **Retrieves outside the project:** read the consumer key with `--target-metadata-dir` into a temporary folder and run the command from there, so source tracking stays untouched.

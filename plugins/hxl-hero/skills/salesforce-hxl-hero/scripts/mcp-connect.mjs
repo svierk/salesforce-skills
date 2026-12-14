@@ -20,9 +20,21 @@ import { fileURLToPath } from 'node:url';
 
 // ------------------------------------------------------------- the decisions
 
-/** Sandboxes and scratch orgs (IsSandbox) sign in at test.salesforce.com and use the sandbox URL. */
-export function serverUrl(name, isSandbox) {
-  return `https://api.salesforce.com/platform/mcp/v1/${isSandbox ? 'sandbox/' : ''}custom/${name}`;
+/**
+ * The org's My Domain as path segments: the host without .my.salesforce.com,
+ * dots as slashes - "acme--qa.sandbox" becomes "acme--qa/sandbox". Undefined
+ * for hosts the /d/ URL does not cover, such as Trailhead Playgrounds.
+ */
+export function myDomainPath(instanceUrl) {
+  const host = new URL(instanceUrl).hostname;
+  return host.match(/^([a-z0-9-]+(?:\.(?:develop|sandbox|scratch))?)\.my\.salesforce\.com$/)?.[1].replace('.', '/');
+}
+
+/** The My Domain URL, as Setup shows it; the older shared URL where the org has none. */
+export function serverUrl(name, instanceUrl, isSandbox) {
+  const domain = myDomainPath(instanceUrl);
+  const scope = domain ? `d/${domain}/` : isSandbox ? 'sandbox/' : '';
+  return `https://api.salesforce.com/platform/mcp/v1/${scope}custom/${name}`;
 }
 
 /** What activation needs: create a record, set Active, or nothing. */
@@ -166,7 +178,7 @@ function main(argv) {
   }
 
   const [{ IsSandbox }] = sf(['data', 'query', '--query', 'SELECT IsSandbox FROM Organization'], orgArgs).records;
-  const url = serverUrl(args.server, IsSandbox);
+  const url = serverUrl(args.server, org.instanceUrl, IsSandbox);
   const clientId = args.oauthSettings ? readClientId(args.oauthSettings, orgArgs) : undefined;
 
   if (args.json) {
