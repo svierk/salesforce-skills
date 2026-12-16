@@ -65,13 +65,13 @@ The apps' data in the AI clients people already use, without a UI to build: Poly
 - **A surface, not a fifth integration pattern.** It frames nothing and saves nothing; it reads the score sheet and answers questions. Give it one role, a place in the overview diagram and the navigation back to the entry point - a widget button that opens the app.
 - **The same data path, one documented exception.** MCP tools are Apex invocable actions, which the UI API cannot provide - the named reason for Apex ([data-and-security.md](data-and-security.md#the-data-model-as-contract)). The classes run `with sharing` and query in user mode, as the user who signed in to the client.
 - **Read-only by default.** Results are still written on the other surfaces; a tool that writes is validated like a guest.
-- **Org-wide changes to show first:** turning on the HXL beta, an External Client App for the clients' sign-in, activating the MCP server, the permission set that grants the tool classes.
+- **Org-wide changes to show first:** turning on the HXL beta, registering each client as an agent for its sign-in, activating the MCP server, the permission set that grants the tool classes.
 
 With the HXL Hero installed, hand the build, the setup and the fixes to it. Without it, these are the facts the arcade verified that the documentation leaves out:
 
 - Deploy `Settings:UiWidget` (`hxlEnabled`) on its own before the deploy with widgets - in the same deploy it comes too late. Scratch orgs: `settings.uiWidgetSettings.hxlEnabled` in the definition.
-- An MCP server is active through a Tooling API record `McpServerAccess`; its URL has `/sandbox/` for sandboxes and scratch orgs.
-- The External Client App deploys as metadata, also into scratch orgs; its scopes are `MCP` and `RefreshToken`.
+- An MCP server is active through a Tooling API record `McpServerAccess`; its URL contains the org's My Domain - copy it from Setup, **MCP Servers**.
+- Since December 2026, orgs reject a new External Client App with the MCP scope. Register each client as an agent in the org's Headless Toolkit app ([setup guide](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/setup-overview.html)). Keep an app the org already has: it works until December 8, 2027 and cannot be created again. Never put one into the main deploy - it would fail in every new org.
 - A user without access to the tool's Apex class sees no tools.
 - A widget renders one result: tool descriptions ask for exactly one request per call.
 
