@@ -4,7 +4,10 @@
 // of the External Client App. The way Polyglot Arcade's connect step does it.
 //
 //   node mcp-connect.mjs --target-org <alias> --server <name>
-//                        [--oauth-settings <eca>_glbloauth] [--activate] [--json]
+//                        [--oauth-settings <name>] [--activate] [--json]
+//
+// <name> is AiAgent_<agent>_defGlblOauthSet for an agent registered in the
+// Headless Toolkit app, <eca>_glbloauth for an External Client App from before.
 //
 // An MCP server is active when a Tooling API record McpServerAccess with
 // Active = true points at its McpServerDefinition - the definition has no
@@ -109,7 +112,7 @@ function main(argv) {
   const args = parseArgs(argv);
   if (!args.targetOrg || !args.server) {
     console.error(
-      'Usage: mcp-connect.mjs --target-org <alias> --server <name> [--oauth-settings <eca>_glbloauth] [--activate] [--json]'
+      'Usage: mcp-connect.mjs --target-org <alias> --server <name> [--oauth-settings <name>] [--activate] [--json]'
     );
     process.exit(2);
   }

@@ -697,7 +697,7 @@ function orgFindings(map) {
       map.root,
       'info',
       'eca-missing',
-      'MCP servers without an External Client App in the project - clients need one to sign in'
+      'MCP servers without an External Client App in the project - register each client as an agent in the org (Headless Toolkit app)'
     );
   }
   return findings;

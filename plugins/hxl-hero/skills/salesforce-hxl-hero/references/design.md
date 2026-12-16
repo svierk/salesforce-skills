@@ -25,10 +25,10 @@ A turn-based game or a choice made step by step does fit: every click is one mod
 
 ## Channels
 
-| Channel                                | Wiring                                                                                                                     | Status to check                                                                                      |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Claude, ChatGPT, Slackbot through MCP  | A custom MCP server, an External Client App for OAuth, two object-based Lightning types per tool (envelope and response)   | HXL guide `hxl-mcp-channels`; Slackbot with Block Kit renders no widgets                             |
-| Agentforce employee agent in Lightning | An action with one output, one Apex-backed Lightning type with a renderer ([agentforce-channel.md](agentforce-channel.md)) | HXL guide `agentforce-action-output`; Salesforce's `platform-lightning-type-widget-coordinate` skill |
+| Channel                                | Wiring                                                                                                                            | Status to check                                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Claude, ChatGPT, Slackbot through MCP  | A custom MCP server, a client registered as an agent for OAuth, two object-based Lightning types per tool (envelope and response) | HXL guide `hxl-mcp-channels`; Slackbot with Block Kit renders no widgets                             |
+| Agentforce employee agent in Lightning | An action with one output, one Apex-backed Lightning type with a renderer ([agentforce-channel.md](agentforce-channel.md))        | HXL guide `agentforce-action-output`; Salesforce's `platform-lightning-type-widget-coordinate` skill |
 
 The HXL guide lists these four applications as supported for the beta: the Agentforce employee agent in Lightning Experience, Claude, ChatGPT and Slackbot - any other MCP client that supports MCP Apps may render the widget too, unverified. Marketing pages and release blog posts also name Microsoft Teams, mobile, WhatsApp, React and Lightning Web Components; none of them has documentation or wiring yet, so do not promise them.
 
