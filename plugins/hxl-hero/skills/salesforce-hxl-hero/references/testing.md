@@ -42,7 +42,7 @@ Without Google Chrome, `npx playwright install chrome` installs it - ask first, 
 node mcp-try.mjs login --target-org <alias> --client-id <client id> [--callback <client callback url>]
 ```
 
-Signs in like a client: opens the org's frontdoor in-process (the URL from `sf org open --url-only` is never printed), runs the PKCE authorization-code flow against the External Client App, intercepts the redirect to the client's callback, exchanges the code and writes the token to `.mcp-token.json` (mode 600). The callback defaults to Claude's; it must be one of the External Client App's callback URLs. A new user may hit "Change Your Password" first - set one with `sf org generate password` for that user.
+Signs in like a client: opens the org's frontdoor in-process (the URL from `sf org open --url-only` is never printed), runs the PKCE authorization-code flow against the External Client App, intercepts the redirect to the client's callback, exchanges the code and writes the token to `.mcp-token.json` (mode 600). The callback defaults to Claude's; it must be one of the app's callback URLs. In a new org, register an agent **On a user's local machine** for this and pass its `localhost` address as `--callback`: it needs no secret, and the address is intercepted, so nothing has to listen there. A new user may hit "Change Your Password" first - set one with `sf org generate password` for that user.
 
 To sign in as another user - always try one with only the permission set - pass that user's alias.
 

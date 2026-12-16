@@ -96,7 +96,7 @@ export function checkMetadataTypes(typeNames, hxlOn) {
           ok: false,
           id: 'sign-in',
           text: 'The org does not know ExternalClientApplication',
-          hint: 'MCP clients sign in through an External Client App; without one they cannot connect.'
+          hint: 'MCP clients sign in through an External Client App, also when registered as an agent; without one they cannot connect.'
         }
   ];
 }

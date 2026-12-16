@@ -17,7 +17,7 @@ For developers and architects who want an org's data in the AI clients people al
 
 - **Design** collects the questions people ask, cuts one tool per kind of question with few, forgiving inputs, and sketches the widget from the palette the org offers.
 - **Build** goes in the order the platform needs: the Apex invocable action, its describe, the response and envelope Lightning types generated from it, the widget, the renderer, the MCP server definition and the permission set.
-- **Ship** turns HXL on before the deploy that needs it, deploys the External Client App clients sign in with, activates the server, prints the URL and client ID - and folds it all into a setup that is safe to run again.
+- **Ship** turns HXL on before the deploy that needs it, guides through registering the client as an agent for the sign-in, activates the server, prints the URL and client ID - and folds it all into a setup that is safe to run again.
 - **Try** signs in like a client, lists and calls the tools and renders a widget with Salesforce's own renderer - without the client.
 - **Fix** names the link of the chain before changing anything.
 - **Review** runs the checker and the preflight and reads what each tool may show to whom.
@@ -30,7 +30,7 @@ Drawn from Polyglot Arcade v1.3.0, Salesforce's HXL and Hosted MCP guides, and w
 - **The describe is the source of truth** - the response type has exactly the action's outputs, generated from the org, not from memory.
 - **One request, one widget** - every tool description asks for one request per call, because a bundled call renders as text only.
 - **One widget, two channels** - an Agentforce agent in Lightning shows the same widget through a thin wrapper and an Apex-backed type, and the tools stay as they are.
-- **Org-wide changes are shown first** - turning on the beta, the External Client App, activating the server, permission sets.
+- **Org-wide changes are shown first** - turning on the beta, the sign-in app or agent, activating the server, permission sets.
 - **Facts from the source** - HXL is a beta; the skill reads the palette, the formats and the status from the org and the guides at run time, and keeps a list of what was verified beyond the documentation.
 
 ## The checker
@@ -55,7 +55,7 @@ node scripts/preflight.mjs --target-org <alias>
 ## Guardrails
 
 - Setups and activations run in scratch orgs, sandboxes and developer orgs only - the preflight names a production org, and the skill stops there.
-- Turning on the HXL beta, creating an External Client App, activating an MCP server and changing permission sets are shown with their effect and done only after you say yes.
+- Turning on the HXL beta, registering an agent or creating an External Client App, activating an MCP server and changing permission sets are shown with their effect and done only after you say yes.
 - The default org is never changed; every command names its target org.
 - Access tokens and session URLs are never printed or committed; the token file of `mcp-try.mjs` is owner-only and lives outside the repository.
 

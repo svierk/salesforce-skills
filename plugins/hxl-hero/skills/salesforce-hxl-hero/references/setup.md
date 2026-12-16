@@ -48,8 +48,9 @@ Turning it on accepts the beta terms for the org - **Setup → Headless Experien
 ## Deploy order
 
 1. `Settings:UiWidget` on its own (other orgs) - or the scratch org definition.
-2. Everything else in one deploy: Apex, widgets, Lightning types, the server definition, the External Client App, the permission set. The Metadata API orders widgets before the types that reference them.
-3. Assign the permission set; activate the server; read the client ID.
+2. Everything else in one deploy: Apex, widgets, Lightning types, the server definition, the permission set. The Metadata API orders widgets before the types that reference them.
+3. Assign the permission set; activate the server.
+4. The sign-in: a registered agent, or the app the org already has ([auth-and-clients.md](auth-and-clients.md)). Never in the main deploy - since December 2026 it would fail in every new org.
 
 ## A setup that is safe to run again
 
@@ -62,10 +63,10 @@ Fold the steps into the project's setup script, so the team gets the chain with 
 | Permission | Assigns the permission set that grants the tool classes                                                                |
 | Connect    | Creates or activates `McpServerAccess`; prints the server URL (built from the org's My Domain) and the OAuth client ID |
 
-- **Idempotent:** creating `McpServerAccess` only when none exists; a redeploy of the External Client App keeps its consumer key.
+- **Idempotent:** creating `McpServerAccess` only when none exists; an External Client App the org already has stays untouched.
 - **Retrieves outside the project:** read the consumer key with `--target-metadata-dir` into a temporary folder and run the command from there, so source tracking stays untouched.
 - **No tight limit on the deploy:** a first deploy with UI bundles and widgets took 2m22, plus the org's queue and source tracking. A three-minute limit in Polyglot Arcade's setup stopped it after the org had finished. Allow several times that, and report a timeout as a timeout.
-- **Printed at the end:** the URL, the client ID, where to paste them, one example question - and that a new External Client App can take up to 30 minutes.
+- **Printed at the end:** the URL, the client ID, where to paste them, one example question - or, in an org without a sign-in app, how to register the agent.
 - `mcp-connect.mjs` of this skill does the connect part and can be called from the setup or copied into it.
 
 ## CI
@@ -83,4 +84,4 @@ Fold the steps into the project's setup script, so the team gets the chain with 
 
 ## Upgrading an existing project
 
-Coming from a version without HXL, the setup turns the beta on and adds an External Client App - both org-wide. Say so in the project's upgrade notes, with where the beta terms are.
+Coming from a version without HXL, the setup turns the beta on, and someone registers the client as an agent - both org-wide. Say so in the project's upgrade notes, with where the beta terms are.

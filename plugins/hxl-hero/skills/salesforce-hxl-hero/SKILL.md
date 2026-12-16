@@ -31,7 +31,7 @@ Infer the mode from the repository too: a project with `uiWidgets/` but no `mcpS
 4. **One request, one widget.** A widget renders one result. The tool's input is a list (`inputs: [ ... ]`, the shape of an invocable action), and clients use it to bundle requests - which renders as text only. Say in every tool description that it takes exactly one request per call - [references/mcp-server.md](references/mcp-server.md#tool-descriptions).
 5. **Verify in the org, then write it down.** HXL behaviour that a design relies on - a setting, an activation, a URL, a scope name - is checked in a scratch org first. What the official documentation leaves out is in [references/verified.md](references/verified.md); add what you verify to the project's own docs.
 6. **Never touch production, never move the user's defaults.** Deploy, set up and activate only in scratch orgs, sandboxes and developer orgs - check the org first (orientation below). Production gets HXL through the team's pipeline. Name `--target-org <alias>` on every command instead of changing the default org.
-7. **Show before changing org-wide settings.** Turning on the HXL beta (it accepts beta terms for the org), creating an External Client App, activating an MCP server (it opens the org to MCP clients) and changing permission sets affect every user. Show the exact change and its trade-off, and wait for a yes.
+7. **Show before changing org-wide settings.** Turning on the HXL beta (it accepts beta terms for the org), registering an agent or creating an External Client App, activating an MCP server (it opens the org to MCP clients) and changing permission sets affect every user. Show the exact change and its trade-off, and wait for a yes.
 8. **Tokens stay out of the conversation.** Access tokens, refresh tokens and session URLs stay in memory or in a file outside the repository with owner-only rights; never print them, never commit them. The OAuth client ID of an External Client App is public and may be shown. Passwords only when the user asks for one, for their own scratch org.
 9. **Green before done.** A change is done when the checker of this skill passes, the Apex tests pass, the tool returns the expected result through the MCP server and its widget renders - and the user has seen it in the real client. Say what ran and what it found; never report a check you did not run.
 
@@ -97,14 +97,14 @@ Goal: the chain running in an org and a client connected - by hand once, and as 
 1. **Preflight** the org (orientation). A production org: stop.
 2. **Turn HXL on before the deploy** that contains widgets - `Settings:UiWidget` with `hxlEnabled`, deployed on its own. In the same deploy as the widgets it comes too late. In scratch orgs, `settings.uiWidgetSettings.hxlEnabled` in the definition does the same. Rule 7: this accepts the beta terms for the org - [references/setup.md](references/setup.md#turn-hxl-on).
 3. **Deploy** the Apex, the widgets and types, the server definition and the permission set; assign the permission set.
-4. **Sign-in:** an External Client App with the OAuth scopes `MCP` and `RefreshToken`, PKCE, JWT-based tokens for named users, no client secret, and the client's callback URL. It deploys as metadata - also into scratch orgs, where Setup cannot create one. Rule 7 - [references/auth-and-clients.md](references/auth-and-clients.md#the-external-client-app).
+4. **Sign-in:** register the client as an agent in the org's Headless Toolkit app; Salesforce creates its External Client App. Since December 2026 orgs reject a new app with the MCP scope, so do not write that metadata for a new project. An app from before keeps working until December 8, 2027 - leave it alone. Rule 7 - [references/auth-and-clients.md](references/auth-and-clients.md).
 5. **Activate the server** - an `McpServerAccess` record, which the server definition has no field for - after a yes (rule 7):
 
    ```bash
-   node <skill dir>/scripts/mcp-connect.mjs --target-org <alias> --server <name> --oauth-settings <eca>_glbloauth [--activate]
+   node <skill dir>/scripts/mcp-connect.mjs --target-org <alias> --server <name> --oauth-settings AiAgent_<agent>_defGlblOauthSet [--activate]
    ```
 
-   Without `--activate` it only reports. It prints the server URL - with the org's My Domain in it, as Setup shows it - and the OAuth client ID.
+   Without `--activate` it only reports. It prints the server URL - with the org's My Domain in it, as Setup shows it - and the OAuth client ID. An External Client App from before: `--oauth-settings <eca>_glbloauth`.
 
 6. **Connect the client** with the URL and client ID, sign in as a user with the permission set, ask a question that needs the tool - [references/auth-and-clients.md](references/auth-and-clients.md#clients). Warn about the waits: a new External Client App can take up to 30 minutes, a changed tool description about two minutes, a changed widget until the client reloads it.
 7. **One command for the team:** fold steps 2 to 5 into the project's setup script - the settings deploy before the main deploy, activation and the printout in its connect step, an HXL check in its preflight - [references/setup.md](references/setup.md#a-setup-that-is-safe-to-run-again). Document Connect Claude, the waits and the troubleshooting in the project's docs.

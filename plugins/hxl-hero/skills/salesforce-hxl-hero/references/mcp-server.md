@@ -58,7 +58,7 @@ A changed description reaches clients after about two minutes; start a new conve
 The definition has no active flag. A server is active when a Tooling API record `McpServerAccess` with `Active = true` points at it - what Setup's **Activate** creates. Activating opens the org to MCP clients: show it first (ground rule 7), then:
 
 ```bash
-node <skill dir>/scripts/mcp-connect.mjs --target-org <alias> --server <name> --oauth-settings <eca>_glbloauth --activate
+node <skill dir>/scripts/mcp-connect.mjs --target-org <alias> --server <name> --oauth-settings AiAgent_<agent>_defGlblOauthSet --activate
 ```
 
 The script creates or updates the record and prints the URL and the OAuth client ID; without `--activate` it only reports. By hand:
@@ -81,7 +81,7 @@ The URL contains the org's My Domain: the host without `.my.salesforce.com`, wit
 
 With this form the client signs in at the org's own My Domain. `mcp-connect.mjs` prints it; when it differs from Setup, use the one from Setup.
 
-**The older form** has no `/d/`: `.../v1/custom/<name>`, or `.../v1/sandbox/custom/<name>` for sandboxes and scratch orgs. It signs in at `login.salesforce.com` or `test.salesforce.com`, fails in orgs that block those hosts, and may go away ([verified.md](verified.md#the-mcp-server)). Replace it where a project's scripts or docs still build it. The script falls back to it only for hosts the new form does not cover, such as Trailhead Playgrounds.
+**The older form** has no `/d/`: `.../v1/custom/<name>`, or `.../v1/sandbox/custom/<name>` for sandboxes and scratch orgs. It signs in at `login.salesforce.com` or `test.salesforce.com` and fails in orgs that block those hosts. Salesforce's guide still lists both forms; that the older one may go away is a Salesforce maintainer's comment ([verified.md](verified.md#the-mcp-server)). Replace it where a project's scripts or docs still build it. The script falls back to it only for hosts the new form does not cover, such as Trailhead Playgrounds.
 
 ## What the server returns
 
