@@ -21,9 +21,10 @@ If the project uses the collection's `scripts/check-readmes.mjs` (`npm run lint:
 
 ## Screenshots and teasers
 
-- **The component, not the page.** An element screenshot at device scale 2, with demo data, taken after every spinner has gone. The collection keeps it as `images/<component>/screenshot.png`, with the README title as its alt text.
+- **The component, not the page.** An element screenshot at device scale 2, with demo data, taken after every spinner has gone. The collection keeps it as `images/<component>/screenshot.webp`, with the README title as its alt text.
+- **WebP, without a visible difference.** Capture as PNG, convert it at the same resolution and commit only the WebP: `cwebp -near_lossless 40 in.png -o out.webp` for plain UI, `cwebp -q 92 -sharp_yuv in.png -o out.webp` when photos or maps fill the image. Compare it with the PNG before you delete that. A project that already keeps PNG screenshots stays with them.
 - **Previews of a similar size.** Set the image width so that a tall component and a wide one look alike in a catalog: about 400 pixels high at most, and never wider than the image itself.
-- **A teaser if the value shows in motion.** One clear action in at most 12 seconds, no sound, a seamless loop. GitHub does not play video files from a repository inside a README, so the README shows an animated `teaser.webp` of at most 3 MB, and a docs site plays `teaser.mp4` or `teaser.webm` with `poster.png`. All of them go next to the screenshot in `images/<component>/`.
+- **A teaser if the value shows in motion.** One clear action in at most 12 seconds, no sound, a seamless loop. GitHub does not play video files from a repository inside a README, so the README shows an animated `teaser.webp` of at most 3 MB, and a docs site plays `teaser.mp4` or `teaser.webm` with `poster.webp`. All of them go next to the screenshot in `images/<component>/`.
 - **Twins look like twins.** Two components with the same features - the collection's datatables - get the same click path and the same demo data.
 - **Finished files only.** The page that places components for a capture stays in the org, and the capture scripts stay out of the repository. The Demo Designer records them, if it is installed.
 
